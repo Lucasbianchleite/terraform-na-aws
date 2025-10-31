@@ -1,37 +1,26 @@
 # 🌍 terraform-na-aws
 
-Repositório com estudos, anotações e projetos pessoais sobre **Terraform na AWS**.  
-Aqui você encontra tutoriais, exemplos práticos e guias de referência sobre IaC (Infraestrutura como Código).
+Repositório para o projeto de **provisionamento de infraestrutura na AWS com Terraform**, com foco na criação de um **servidor Minecraft** automatizado.  
+O ambiente será configurado utilizando **WSL (Windows Subsystem for Linux)** no Windows.
 
 ---
 
-## 📘 Índice
-
-- [🧩 Como instalar o Terraform](./docs/instalacao.md)
-- [⚙️ Comandos Utilizáveis](./docs/comandos.md)
-- [🚀 Projetos](./projetos/README.md)
-- [🧠 Anotações Pessoais](./anotacoes/README.md)
-- [📚 Referências e Recursos](./docs/recursos.md)
+## 📘 Sumário
+- [Pré-requisitos](#-pré-requisitos)
+- [Configuração do ambiente no WSL](#-configuração-do-ambiente-no-wsl)
+- [Instalação e configuração do ambiente AWS com Terraform](#-instalação-e-configuração-do-ambiente-aws-com-terraform)
+- [Instalação e configuração da instância EC2 para o servidor Minecraft](#-instalação-e-configuração-da-instância-ec2-para-o-servidor-minecraft)
 
 ---
 
-## 📂 Estrutura
+## ⚙️ Pré-requisitos
 
-```bash
-terraform-na-aws/
-│
-├── docs/
-│   ├── instalacao.md
-│   ├── comandos.md
-│   └── recursos.md
-│
-├── projetos/
-│   ├── 01-ec2-basico/
-│   ├── 02-vpc-subnets/
-│   └── README.md
-│
-├── anotacoes/
-│   └── README.md
-│
-└── README.md
-```
+Antes de iniciar, verifique se você possui os seguintes itens instalados e configurados:
+
+### 🧰 Ferramentas necessárias
+- **Windows 10/11** com suporte ao WSL2
+- **WSL2** com uma distribuição Linux (recomendado: *Ubuntu 22.04 LTS*) 
+- **[Terraform](https://developer.hashicorp.com/terraform/downloads)** (versão 1.5+)  para saber mais, clique aqui (aqui)[aqui]
+- **[AWS CLI](https://aws.amazon.com/cli/)** configurada com suas credenciais
+- **[Git](https://git-scm.com/)** para clonar o repositório
+- **Chave SSH** para acesso à instância EC2
