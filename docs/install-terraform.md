@@ -1,33 +1,39 @@
-para começarmos a instalar e configurar o terraform, primeiramente vamos abrir o wsl
-
-
-primeramente atualize as dependencias do sistema
-
-sudo apt update && sudo apt upgrade -y
-
-
-após isso istale as dependencias do terraform
-
-sudo apt install -y gnupg software-properties-common curl
-
-
-
-Adicione o repositório oficial da HashiCorp
 
 
 
 
-Adicione o repositório oficial da HashiCorp
-
-echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] \
-https://apt.releases.hashicorp.com $(lsb_release -cs) main" | \
-sudo tee /etc/apt/sources.list.d/hashicorp.list
 
 
 
-Atualize e instale o Terraform
 
-sudo apt update
-sudo apt install terraform -y
+
+ ```bash
+
+wget -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(grep -oP '(?<=UBUNTU_CODENAME=).*' /etc/os-release || lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
+sudo apt update && sudo apt install terraform
+
+  
+
+  ```
+
+
+
+
+
+
+
+
+
+materiais de apoio
+
+
+
+
+https://www.youtube.com/watch?v=bSrV1Dr8py8
+
+
+
+https://developer.hashicorp.com/terraform/install
 
 
