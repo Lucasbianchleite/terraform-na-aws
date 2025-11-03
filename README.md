@@ -5,6 +5,27 @@ O ambiente será configurado utilizando **WSL (Windows Subsystem for Linux)** no
 
 ---
 
+## 🚀 Tecnologias Utilizadas
+
+| Tecnologia | Descrição |
+|-------------|------------|
+| 🐧 **Ubuntu 24.04.3 LTS** | Sistema operacional do servidor |
+| ☕ **Java (OpenJDK 17+)** | Linguagem e runtime necessários para o servidor Minecraft |
+| 🧱 **Minecraft Server** | Servidor oficial (ou PaperMC / Spigot) |
+| ☁️ **Amazon Web Services (AWS)** | Provedor de nuvem usado para hospedar a instância |
+| ⚙️ **Terraform v1.13.4** | Ferramenta para provisionamento e gerenciamento da infraestrutura |
+
+
+
+
+
+
+
+
+
+
+
+---
 ## 📘 Sumário
 - [Pré-requisitos](#-pré-requisitos)
 - [Configuração do ambiente no WSL](#-configuração-do-ambiente-no-wsl)
