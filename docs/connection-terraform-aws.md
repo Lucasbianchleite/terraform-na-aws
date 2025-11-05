@@ -46,6 +46,17 @@ cat ~/.aws/config
 
 ```
 
+
+> ⚠️ **Dica** O AWS Access Key ID fica em IAM> Usuario>@seu@usuario@> credenciais de segurança/chaves de acesso
+><img width="1900" height="559" alt="image" src="https://github.com/user-attachments/assets/1833fdf7-7d32-4d70-b14f-40496f6ee1dd" />
+> já o AWS Secret Access Key, fica disponivel quando se cria a chave de acesso, se voce perdeu, crie uma nova
+
+
+
+
+
+
+
 (apagar depois: MEc2FYseTkyPSnsTG0mAVClA+ordQ7r8m/NZsXtT)
 
 
