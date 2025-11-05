@@ -46,16 +46,33 @@ cat ~/.aws/config
 
 ```
 
+Ou, para **mudar as credenciais**, utilize novamente o comando:
 
+
+```bash
+aws configure
+```
 > ⚠️ **Dica** O AWS Access Key ID fica em IAM> Usuario>@seu@usuario@> credenciais de segurança/chaves de acesso
 ><img width="1900" height="559" alt="image" src="https://github.com/user-attachments/assets/1833fdf7-7d32-4d70-b14f-40496f6ee1dd" />
 > já o AWS Secret Access Key, fica disponivel quando se cria a chave de acesso, se voce perdeu, crie uma nova
 
 
+## ✅ Verificando a Conexão com a AWS
+Após concluir todas as etapas anteriores, verifique se a AWS CLI está corretamente conectada à sua conta.
+No terminal, execute o comando abaixo:
+```bash
+aws sts get-caller-identity
+```
+Se tudo estiver configurado corretamente, você verá uma resposta semelhante a esta:
 
+```bash
+{
+    "UserId": "S3UIDDAAWS1234556",
+    "Account": "SUAAACCOUNT",
+    "Arn": "arn:aws:iam::SEUARNNDAAWS:*****/********"
+}
 
-
-
+```
 
 (apagar depois: MEc2FYseTkyPSnsTG0mAVClA+ordQ7r8m/NZsXtT)
 
