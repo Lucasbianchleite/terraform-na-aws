@@ -74,6 +74,32 @@ Se tudo estiver configurado corretamente, você verá uma resposta semelhante a 
 
 ```
 
+
+Após isso,vamos ver a parte do terraform
+
+crie e entre em um diretorio para o terraform
+mkdir terraform-aws
+cd terraform-aws
+
+crie um arquivo de testes para o terraform:
+
+nano main.tf    
+
+coloque o script nele 
+
+
+
+
+
+
+
+e inicie o terraform
+
+
+
+terraform init
+
+
 (apagar depois: MEc2FYseTkyPSnsTG0mAVClA+ordQ7r8m/NZsXtT)
 
 
