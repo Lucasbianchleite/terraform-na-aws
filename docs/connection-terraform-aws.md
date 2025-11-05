@@ -44,7 +44,7 @@ nano ~/.aws/credentials
 ```bash
 cat ~/.aws/config
 
-
+```
 
 (apagar depois: MEc2FYseTkyPSnsTG0mAVClA+ordQ7r8m/NZsXtT)
 
