@@ -1,1 +1,67 @@
+## 🔐 Configurando credenciais da AWS CLI
+
+
+Para este passo, será necessário criar uma **AWS Access Key ID**.
+Caso ainda não tenha uma, siga o tutorial do vídeo abaixo para gerar suas credenciais:
+🎥 [Como criar uma Access Key na AWS](https://www.youtube.com/watch?v=TIfFnORQAic)
+
+
+---
+
+
+Com sua **AWS Access Key ID** em mãos, execute o comando abaixo no terminal:
+
+
+```bash
+aws configure
+```
+
+
+Ele solicitará quatro informações:
+
+
+```
+AWS Access Key ID [None]: SUA_ACCESS_KEY
+AWS Secret Access Key [None]: SUA_SECRET_KEY
+Default region name [None]: us-east-1
+Default output format [None]: json
+```
+
+
+---
+
+
+Se desejar editar ou revisar as credenciais posteriormente, elas ficam salvas nos seguintes arquivos:
+
+
+📁 **Credenciais:**
+```bash
+nano ~/.aws/credentials
+```
+
+
+📁 **Arquivo de configuração:**
+```bash
+cat ~/.aws/config
+
+
+
+(apagar depois: MEc2FYseTkyPSnsTG0mAVClA+ordQ7r8m/NZsXtT)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
