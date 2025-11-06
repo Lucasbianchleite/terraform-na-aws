@@ -75,16 +75,20 @@ Se tudo estiver configurado corretamente, você verá uma resposta semelhante a 
 ```
 
 
-Após isso,vamos ver a parte do terraform
+## 🔂 Teste de conexão entre aws e o terraform
 
-crie e entre em um diretorio para o terraform
+Agora, para finalizada essa etapa, vamos ver se o terraform já consegue subir a infraestrutura na AWS
+
+No terminal, crie e entre em um diretório para o terraform:
+```bash
 mkdir terraform-aws
 cd terraform-aws
+```
 
-crie um arquivo de testes para o terraform:
-
+Crie um arquivo de teste para o terraform:
+```bash
 nano main.tf    
-
+```
 coloque o script nele 
 
 
@@ -103,7 +107,7 @@ terraform init
 (apagar depois: MEc2FYseTkyPSnsTG0mAVClA+ordQ7r8m/NZsXtT)
 
 
-
+Arquivo em python para as variáveis, tipo perguntando quais sao as ami, vpcs e essas coisas 
 
 
 
