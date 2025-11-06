@@ -16,7 +16,27 @@ terraform {
   # Define qual versão mínima do Terraform é necessária para
   # interpretar e aplicar este código. Isso evita incompatibilidades.
   required_version = "1.3.0"
-  
+   
+
+
+ # ------------------------------------------------------------
+ # 🔹 Operadores suportados:
+ # ------------------------------------------------------------
+  #    =   → igual a
+  #    !=  → diferente de
+  #    >   → maior que
+  #    >=  → maior ou igual
+  #    <   → menor que
+  #    <=  → menor ou igual
+  #    ~>  → "compatível com" (pessimistic constraint)
+  #
+  # 🔹 Exemplos práticos:
+  #    ">= 1.5.0"      → permite 1.5.0 ou superior
+  #    "< 1.7.0"       → permite até 1.6.x
+  #    "~> 1.6.0"      → permite >=1.6.0 e <1.7.0
+  #    ">= 1.5.0, < 2.0.0" → faixa específica
+  #
+  # Pode ser usado em todo o codigo
 
   # ------------------------------------------------------------
   # 🔹 Provedores necessários (Required Providers)
