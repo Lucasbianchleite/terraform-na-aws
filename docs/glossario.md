@@ -1,8 +1,10 @@
-[Início](../README.md) / **Glossário** · [Arquitetura](arquitetura.md) · [Configuração](configuracao.md)
+[🏠 Início](../README.md) / **Glossário** · [🏗️ Arquitetura](arquitetura.md) · [⚙️ Configuração](configuracao.md)
 
-# Glossário do projeto
+# 📖 Glossário do projeto
 
-## Terraform
+<a id="terraform"></a>
+
+## 🧱 Terraform
 
 | Termo | Significado neste repositório |
 | --- | --- |
@@ -18,7 +20,9 @@
 | Arquivo de dependências | `.terraform.lock.hcl` registra a versão escolhida do provedor e dados para verificar os arquivos baixados |
 | Provedor simulado | Substituto usado em [testes](../tests/infra.tftest.hcl) para verificar planos sem criar recursos reais |
 
-## AWS e rede
+<a id="aws-e-rede"></a>
+
+## ☁️ AWS e rede
 
 | Termo | Significado neste repositório |
 | --- | --- |
@@ -38,7 +42,9 @@
 | AWS CLI | Programa de terminal usado para consultar a conta, abrir sessões e transferir objetos |
 | SSM e Session Manager | AWS Systems Manager e seu recurso de acesso remoto à máquina por uma sessão autenticada |
 
-## Servidor e dados
+<a id="servidor-e-dados"></a>
+
+## 🗄️ Servidor e dados
 
 | Termo | Significado neste repositório |
 | --- | --- |
@@ -54,4 +60,4 @@
 | EULA | Contrato de licença do usuário final. O plano exige que o operador confirme o aceite |
 | UTC | Referência de horário do agendamento de backup, independente do fuso do jogador |
 
-[Voltar ao README](../README.md)
+[🏠 Voltar ao README](../README.md)

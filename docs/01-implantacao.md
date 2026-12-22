@@ -1,10 +1,12 @@
-[Início](../README.md) / **Implantação** · [Configuração](configuracao.md) · [Operação](02-operacao.md)
+[🏠 Início](../README.md) / **Implantação** · [⚙️ Configuração](configuracao.md) · [🛠️ Operação](02-operacao.md)
 
-# Implantação e primeiro acesso
+# 🚀 Implantação e primeiro acesso
 
 ![A configuração passa por um plano antes da aplicação. A associação do endereço e a inicialização da máquina podem ocorrer em paralelo. O último passo é testar o login.](assets/implantacao.svg)
 
-## Ferramentas
+<a id="ferramentas"></a>
+
+## 🧰 Ferramentas
 
 Os exemplos usam **Bash**, o interpretador de comandos do Linux. No Windows, o Windows Subsystem for Linux (WSL) permite usar o Ubuntu. Se precisar instalá-lo, abra o PowerShell como administrador e solicite a distribuição Ubuntu.
 
@@ -32,7 +34,9 @@ session-manager-plugin --version
 
 Cada linha deve imprimir uma versão. Se vir `command not found`, confirme se instalou a ferramenta no Linux e se o diretório do executável está no `PATH`, a lista de locais em que o terminal procura programas. O projeto aceita Terraform a partir de 1.17.3 e abaixo de 1.18.0.
 
-## Conta e permissões
+<a id="conta-e-permissões"></a>
+
+## 🔐 Conta e permissões
 
 Use uma conta AWS em que você possa criar recursos de laboratório. Um **perfil** identifica as configurações de acesso usadas pela AWS CLI. O Terraform pode usar o mesmo perfil. A região padrão deste projeto é `us-east-1`, definida em [variables.tf](../variables.tf).
 
@@ -61,7 +65,9 @@ Confira se `Account` identifica a conta esperada e se `Arn` corresponde à ident
 
 **Antes de aplicar**, confirme que a identidade pode gerenciar a rede, EC2, volumes, endereço público e os recursos de IAM do projeto. IAM controla identidades e permissões na AWS. O operador precisa poder passar a função à EC2 (`iam:PassRole`), consultar o parâmetro da imagem pelo Systems Manager e abrir sessões. Com backup ativo, também precisa gerenciar o bucket S3. [Permissões por identidade](arquitetura.md#quem-pode-fazer-o-quê).
 
-## Baixar e configurar
+<a id="baixar-e-configurar"></a>
+
+## 📥 Baixar e configurar
 
 O primeiro comando baixa o repositório. O segundo entra na pasta que contém `versions.tf`. Se já tiver essa pasta, abra-a diretamente.
 
@@ -88,7 +94,9 @@ Leia o [contrato de licença do Minecraft](https://www.minecraft.net/eula). A va
 
 Se já usou a versão que gravava no disco raiz, siga a [migração](03-backup-e-atualizacao.md#migração-do-layout-antigo) antes de aplicar qualquer plano.
 
-## Plano e criação
+<a id="plano-e-criação"></a>
+
+## 📋 Plano e criação
 
 O Terraform baixa o provedor, o componente que conversa com a AWS. A opção `-lockfile=readonly` conserva a seleção de versão registrada no repositório. A validação seguinte confere se os arquivos são compatíveis entre si.
 
@@ -117,7 +125,9 @@ terraform apply minecraft.tfplan
 
 Procure `Apply complete!` e as saídas do projeto. O Terraform registra localmente em `terraform.tfstate` a relação entre os nomes no código e os recursos da AWS. Guarde esse arquivo para as próximas operações. [Estado e arquivos locais](configuracao.md#estado-local).
 
-## Primeiro login
+<a id="primeiro-login"></a>
+
+## 🎮 Primeiro login
 
 Para consultar o endereço do jogo, o identificador da máquina e o comando de sessão administrativa, liste as saídas do Terraform.
 
@@ -144,7 +154,9 @@ O serviço deve estar `active (running)`. Aguarde a mensagem `Done` no registro 
 
 <!-- Inserir aqui a captura do primeiro acesso, com os identificadores pessoais ocultos. -->
 
-## Problemas na implantação
+<a id="problemas-na-implantação"></a>
+
+## 🩺 Problemas na implantação
 
 | Sintoma | Onde verificar |
 | --- | --- |
@@ -156,4 +168,4 @@ O serviço deve estar `active (running)`. Aguarde a mensagem `Done` no registro 
 | Criação interrompida | Preserve o estado. Corrija a causa e gere um novo plano na mesma pasta para identificar o que ainda falta |
 | Jogo indisponível após o término do plano | Examine o cloud-init, o serviço e as regras de entrada nessa ordem |
 
-[Voltar ao README](../README.md) · [Operar o servidor](02-operacao.md)
+[🏠 Voltar ao README](../README.md) · [🛠️ Operar o servidor](02-operacao.md)

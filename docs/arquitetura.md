@@ -1,12 +1,14 @@
-[Início](../README.md) / **Arquitetura** · [Configuração](configuracao.md) · [Glossário](glossario.md)
+[🏠 Início](../README.md) / **Arquitetura** · [⚙️ Configuração](configuracao.md) · [📖 Glossário](glossario.md)
 
-# Rede, segurança e servidor
+# 🏗️ Rede, segurança e servidor
 
 ![O jogador chega à EC2 pelo endereço público e pela porta 25565. A instância grava o mundo em EBS e se comunica com o Systems Manager e, opcionalmente, o S3.](assets/arquitetura.svg)
 
 O Terraform trata cada elemento que administra como um **recurso**. No endereço `aws_instance.minecraft`, a primeira parte identifica o tipo de recurso e a segunda é o nome local escolhido no projeto. Quando um recurso precisa do identificador de outro, o Terraform usa essa referência para ordenar a criação.
 
-## Caminho do jogador
+<a id="caminho-do-jogador"></a>
+
+## 🌐 Caminho do jogador
 
 A **VPC** é a rede virtual isolada deste ambiente na AWS. Dentro dela, uma **sub-rede** reserva uma parte dos endereços para as máquinas. A notação **CIDR** representa uma faixa de endereços. Quanto maior o número após a barra, menor a faixa. O projeto escolhe `10.47.10.0/24` dentro de `10.47.0.0/16`.
 
@@ -29,7 +31,9 @@ Todos os trechos desta seção vêm de [network.tf](../network.tf). Os nomes na 
 
 A máquina nasce com `associate_public_ip_address = false`. O Terraform associa o Elastic IP em uma etapa separada. O instalador espera que o serviço de metadados da EC2 (IMDSv2) informe um IPv4 público antes de baixar pacotes. Se a rede ainda não estiver pronta, o systemd repete a preparação após a falha. [Elastic IP na AWS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html).
 
-## Quem pode fazer o quê
+<a id="quem-pode-fazer-o-quê"></a>
+
+## 🔐 Quem pode fazer o quê
 
 O **IAM** é o serviço que controla identidades e permissões da AWS. O Terraform usa a identidade do operador. Dentro da máquina, os programas usam uma função IAM, que fornece credenciais temporárias à EC2. O projeto não cria contas para o operador nem para os jogadores.
 
@@ -40,7 +44,9 @@ O **IAM** é o serviço que controla identidades e permissões da AWS. O Terrafo
 | EC2 | Registrar o agente no Systems Manager e enviar backups ao prefixo configurado, quando ativo |
 | Jogador | Conectar de uma origem liberada e autenticar a conta no Minecraft Java |
 
-### Função e perfil da EC2
+<a id="função-e-perfil-da-ec2"></a>
+
+### 🪪 Função e perfil da EC2
 
 O arquivo [iam.tf](../iam.tf) define a relação de confiança e as políticas abaixo. Uma **política** é um conjunto de permissões. O campo `Principal` identifica quem pode assumir a função.
 
@@ -53,7 +59,9 @@ O arquivo [iam.tf](../iam.tf) define a relação de confiança e as políticas a
 
 O bloco `data "aws_partition" "current" {}` consulta a partição AWS para montar o identificador da política gerenciada. Um bloco `data` consulta informações existentes. O projeto também usa esse mecanismo para localizar a imagem do sistema operacional.
 
-## Máquina, disco e inicialização
+<a id="máquina-disco-e-inicialização"></a>
+
+## 🖥️ Máquina, disco e inicialização
 
 A **EC2** fornece a máquina virtual. Uma **AMI** é a imagem de sistema que serve de base para criar essa máquina. Quando `ami_id` fica em `null`, o Terraform lê o identificador público do Amazon Linux 2023 para x86_64 pelo Systems Manager (SSM).
 
@@ -90,7 +98,9 @@ O [serviço de montagem](../scripts/storage.sh) localiza o disco NVMe pelo núme
 
 O volume acompanha a substituição da EC2 na mesma zona. Trocar de zona ou região requer planejamento de migração. A destruição completa do Terraform exclui também o volume de dados.
 
-### O que acontece no primeiro boot
+<a id="o-que-acontece-no-primeiro-boot"></a>
+
+### ⚡ O que acontece no primeiro boot
 
 O Terraform preenche o [modelo de inicialização](../scripts/bootstrap.sh.tftpl) com a região, a memória do Java, os dados da versão e a configuração de backup. O Linux usa o cloud-init para executar esse script na primeira inicialização.
 
@@ -101,7 +111,9 @@ O Terraform preenche o [modelo de inicialização](../scripts/bootstrap.sh.tftpl
 5. Registra `minecraft.service` no **systemd**, que gerencia os serviços Linux. O processo executa como usuário `minecraft`, inicia com o sistema e tenta reiniciar após falhas.
 6. Com backup habilitado, instala também o serviço e o agendamento que enviam o arquivo compactado ao S3.
 
-## Armazenamento opcional
+<a id="armazenamento-opcional"></a>
+
+## 🪣 Armazenamento opcional
 
 O **Amazon S3** guarda arquivos como objetos em um contêiner chamado **bucket**. Os quatro recursos em [backups.tf](../backups.tf) dependem de `var.enable_backups`. Com a opção desativada, nenhum deles é criado.
 
@@ -112,4 +124,4 @@ O **Amazon S3** guarda arquivos como objetos em um contêiner chamado **bucket**
 | `aws_s3_bucket_server_side_encryption_configuration.backups` | `sse_algorithm = "AES256"` | Define a criptografia padrão gerenciada pelo S3. Sem o bloco, a configuração fica fora do controle do Terraform |
 | `aws_s3_bucket_lifecycle_configuration.backups` | `days = var.backup_retention_days` | Define a expiração em `world/` e cancela uploads incompletos após um dia. Sem essa regra, o projeto perde a limpeza automática |
 
-[Consultar os valores padrão](configuracao.md) · [Ver o fluxo de backup](03-backup-e-atualizacao.md) · [Voltar ao README](../README.md)
+[⚙️ Consultar os valores padrão](configuracao.md) · [💾 Ver o fluxo de backup](03-backup-e-atualizacao.md) · [🏠 Voltar ao README](../README.md)

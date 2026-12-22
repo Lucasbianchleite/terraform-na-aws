@@ -1,10 +1,12 @@
-[Início](../README.md) / **Configuração** · [Arquitetura](arquitetura.md) · [Operação](02-operacao.md)
+[🏠 Início](../README.md) / **Configuração** · [🏗️ Arquitetura](arquitetura.md) · [🛠️ Operação](02-operacao.md)
 
-# Configuração e validação
+# ⚙️ Configuração e validação
 
 Os arquivos `.tf` descrevem o ambiente que o Terraform deve manter. Para personalizar o seu servidor, use `terraform.tfvars` na raiz. O [modelo](../terraform.tfvars.example) contém valores de exemplo. O arquivo [variables.tf](../variables.tf) define os padrões e as validações.
 
-## Variáveis
+<a id="variáveis"></a>
+
+## 🎛️ Variáveis
 
 | Nome | Padrão do código | Como escolher |
 | --- | --- | --- |
@@ -24,7 +26,9 @@ Use `203.0.113.0/24` para a rede inteira. `203.0.113.10/24` é rejeitado porque 
 
 O valor `203.0.113.10/32` do modelo é ilustrativo. Mesmo passando na validação de formato, ele não identifica a conexão da sua casa. O Terraform verifica a faixa e a quantidade de endereços. Ele não consulta a origem real dos jogadores.
 
-## Limites do Java
+<a id="limites-do-java"></a>
+
+## ☕ Limites do Java
 
 A **JVM** é o processo que executa o programa Java. O *heap* é a parte da memória que ela usa para manter objetos do jogo. O [instalador](../scripts/bootstrap.sh.tftpl) define o início em `-Xms1024M` e o máximo em `-Xmx${java_heap_mib}M`. O sistema operacional e outras partes da JVM também precisam de memória.
 
@@ -36,7 +40,9 @@ A **JVM** é o processo que executa o programa Java. O *heap* é a parte da mem�
 
 Esses limites vêm de `local.max_heap_mib` em [compute.tf](../compute.tf). Se o valor exceder o limite, a pré-condição da instância interrompe o plano. A máquina usa créditos de CPU no modo `standard`. O desempenho sustentado depende da carga e do saldo disponível.
 
-## Mudanças que pedem atenção
+<a id="mudanças-que-pedem-atenção"></a>
+
+## ⚠️ Mudanças que pedem atenção
 
 | O que mudou | Efeito a conferir no plano |
 | --- | --- |
@@ -49,7 +55,9 @@ Esses limites vêm de `local.max_heap_mib` em [compute.tf](../compute.tf). Se o 
 > [!WARNING]
 > Procure `aws_instance.minecraft` no plano. Se houver indicação de substituição, exporte e teste a cópia do mundo antes de aplicar. Confira também `aws_ebs_volume.world`. Se o plano remover ou substituir esse recurso, os dados serão perdidos sem uma cópia externa. A substituição isolada da instância preserva o disco de dados. [Procedimento de backup](03-backup-e-atualizacao.md).
 
-## Saídas após a criação
+<a id="saídas-após-a-criação"></a>
+
+## 📤 Saídas após a criação
 
 O arquivo [outputs.tf](../outputs.tf) define os valores que você pode consultar depois da implantação. Para exibir as saídas registradas no estado atual, execute na raiz do projeto.
 
@@ -67,7 +75,9 @@ terraform output
 
 Se nenhuma saída aparecer, verifique se o Terraform terminou de criar os recursos e se a pasta contém o estado correto.
 
-## Estado local
+<a id="estado-local"></a>
+
+## 📂 Estado local
 
 O **estado** (*state*) associa cada endereço do código, como `aws_instance.minecraft`, ao identificador real que a AWS forneceu. Este repositório usa armazenamento local de estado. O bucket de backup é exclusivo dos arquivos do jogo.
 
@@ -81,7 +91,9 @@ O **estado** (*state*) associa cada endereço do código, como `aws_instance.min
 
 Confira as exclusões em [.gitignore](../.gitignore). Clonar o repositório em outro computador recupera o código e o arquivo de versões. Para administrar uma implantação existente, recupere também o estado correspondente. [Como o Terraform usa o estado](https://developer.hashicorp.com/terraform/language/state).
 
-## Testes sem criar recursos
+<a id="testes-sem-criar-recursos"></a>
+
+## 🧪 Testes sem criar recursos
 
 Para conferir a formatação e baixar as dependências travadas, execute os comandos abaixo a partir da raiz. A opção `-backend=false` pula a inicialização do armazenamento de estado nessa verificação.
 
@@ -111,4 +123,4 @@ A [suíte](../tests/infra.tftest.hcl) usa um provedor AWS simulado. Espere sete 
 
 O [GitHub Actions](../.github/workflows/validate.yml) simula falta de espaço, indisponibilidade do S3 e reenvio com o [teste de backup](../tests/backup.sh). Também verifica a sintaxe Bash do backup e do instalador gerado com e sem bucket. A conectividade, a inicialização e a restauração do mundo exigem verificação no ambiente real.
 
-[Implantação](01-implantacao.md) · [Operação](02-operacao.md) · [Voltar ao README](../README.md)
+[🚀 Implantação](01-implantacao.md) · [🛠️ Operação](02-operacao.md) · [🏠 Voltar ao README](../README.md)

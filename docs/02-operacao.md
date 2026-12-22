@@ -1,8 +1,10 @@
-[Início](../README.md) / **Operação** · [Implantação](01-implantacao.md) · [Backup](03-backup-e-atualizacao.md)
+[🏠 Início](../README.md) / **Operação** · [🚀 Implantação](01-implantacao.md) · [💾 Backup](03-backup-e-atualizacao.md)
 
-# Operação e diagnóstico
+# 🛠️ Operação e diagnóstico
 
-## Entrar no servidor
+<a id="entrar-no-servidor"></a>
+
+## 💻 Entrar no servidor
 
 **No seu computador**, abra a pasta da implantação com o perfil AWS correto. Consulte o comando de sessão gravado pelo Terraform.
 
@@ -14,7 +16,9 @@ Copie a linha exibida e execute-a no mesmo terminal. O comando usa o **Session M
 
 Se aparecer `TargetNotConnected`, confirme a região e aguarde o registro da máquina. Em caso de `AccessDenied`, confira as permissões do usuário que está tentando conectar.
 
-## Conferir a instalação
+<a id="conferir-a-instalação"></a>
+
+## ✅ Conferir a instalação
 
 Na EC2, consulte o andamento da configuração inicial e as últimas mensagens do instalador.
 
@@ -44,7 +48,9 @@ sudo ss -lntp 'sport = :25565'
 
 Uma linha em `LISTEN` confirma a escuta local. Se o cliente ainda não consegue entrar, confira o IP do jogador e o Security Group. A escuta local por si só não confirma o acesso pela internet.
 
-## Arquivos e configurações do jogo
+<a id="arquivos-e-configurações-do-jogo"></a>
+
+## 📁 Arquivos e configurações do jogo
 
 | Local na EC2 | O que contém |
 | --- | --- |
@@ -74,7 +80,9 @@ simulation-distance=6
 
 O valor de `max-players` limita as vagas configuradas. A distância de visão determina quanto do cenário o servidor envia aos jogadores. A de simulação controla o alcance em que partes do mundo continuam sendo processadas. O desempenho varia conforme atividade, recursos e tamanho do mundo.
 
-### Alterar as regras
+<a id="alterar-as-regras"></a>
+
+### ⚙️ Alterar as regras
 
 Avise os jogadores e aguarde o fim de qualquer backup. Para alterar a mensagem de entrada ou as vagas, pare o serviço e abra o arquivo no editor.
 
@@ -94,7 +102,9 @@ sudo journalctl -u minecraft -f
 
 Quando aparecer `Done`, saia do acompanhamento com **Ctrl+C** e teste o login. Se a inicialização falhar, reverta os valores editados e confira o registro do serviço. As edições locais duram enquanto esse disco existir.
 
-### Liberar um novo jogador
+<a id="liberar-um-novo-jogador"></a>
+
+### 👤 Liberar um novo jogador
 
 No computador local, acrescente o IPv4 público do jogador com `/32` a `player_cidrs` no `terraform.tfvars`. Confira as mudanças propostas.
 
@@ -112,13 +122,17 @@ terraform apply jogadores.tfplan
 
 Depois de `Apply complete!`, teste o acesso a partir da rede do novo jogador. Se o IP público mudar, a lista de origens também precisará mudar.
 
-## Parar e voltar a iniciar a máquina
+<a id="parar-e-voltar-a-iniciar-a-máquina"></a>
+
+## ⏯️ Parar e voltar a iniciar a máquina
 
 No console da AWS, selecione a região do projeto e abra **EC2 → Instâncias**. Escolha a máquina pelo `instance_id` do Terraform. Para uma pausa, use **Parar instância**. Para voltar a jogar, use **Iniciar instância** e espere o serviço carregar o mundo.
 
 Parar apenas `minecraft.service` mantém a máquina ligada. **Encerrar instância** apaga o disco raiz neste projeto. O Elastic IP permanece reservado durante uma parada, e os recursos de armazenamento continuam alocados.
 
-## Diagnóstico
+<a id="diagnóstico"></a>
+
+## 🩺 Diagnóstico
 
 | Sintoma | Verificação e ação |
 | --- | --- |
@@ -142,4 +156,4 @@ Compare a memória disponível em `available` e o espaço livre em `Avail` com a
 
 <!-- Inserir aqui uma captura do serviço ativo, sem identificadores da conta. -->
 
-[Backup e atualização](03-backup-e-atualizacao.md) · [Remover o ambiente](limpeza.md) · [Voltar ao README](../README.md)
+[💾 Backup e atualização](03-backup-e-atualizacao.md) · [🧹 Remover o ambiente](limpeza.md) · [🏠 Voltar ao README](../README.md)

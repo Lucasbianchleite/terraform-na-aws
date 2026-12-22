@@ -1,8 +1,8 @@
 ![Minecraft na AWS com Terraform. Cabana iluminada entre pinheiros à beira de um lago em pixel art.](docs/assets/banner.svg)
 
-# Servidor Minecraft Java na AWS com Terraform
+# 🎮 Servidor Minecraft Java na AWS com Terraform
 
-[Começo rápido](#começo-rápido) · [Arquitetura](#arquitetura) · [Documentação](#documentação) · [Limitações](#limitações) · [Remoção](#remoção)
+[🚀 Começo rápido](#começo-rápido) · [🏗️ Arquitetura](#arquitetura) · [📚 Documentação](#documentação) · [⚠️ Limitações](#limitações) · [🧹 Remoção](#remoção)
 
 O projeto cria um servidor **Minecraft Java Edition 26.4.1** em uma máquina virtual da Amazon Web Services (AWS). O Terraform configura a rede e a máquina. Na primeira inicialização, o próprio servidor instala o Java, baixa o jogo e registra um serviço que volta a subir após uma reinicialização.
 
@@ -11,7 +11,9 @@ Os jogadores se conectam pelo mesmo endereço público, inclusive depois de para
 > [!IMPORTANT]
 > **Já tem uma instalação antiga?** Antes do primeiro `apply` desta versão, [exporte o mundo do disco raiz](docs/03-backup-e-atualizacao.md#migração-do-layout-antigo). O novo disco começa vazio. Depois da migração, substituir somente a EC2 conserva o mundo. Destruir o ambiente exclui os dois volumes.
 
-## Arquitetura
+<a id="arquitetura"></a>
+
+## 🏗️ Arquitetura
 
 ![Os jogadores chegam pelo Elastic IP na porta 25565. A EC2 usa um disco EBS e inicia as conexões com o Systems Manager e o S3 opcional.](docs/assets/arquitetura.svg)
 
@@ -24,9 +26,11 @@ Os jogadores se conectam pelo mesmo endereço público, inclusive depois de para
 | Backup opcional | Desativado por padrão. Quando ativo, mantém localmente envios pendentes e guarda os backups no S3 por 14 dias por padrão |
 | Ferramentas | Terraform 1.17.3 no fluxo de validação e provedor AWS 6.75.0 no [arquivo de versões travadas](.terraform.lock.hcl) |
 
-[Entenda os recursos e suas dependências](docs/arquitetura.md) · [Consulte as variáveis e os limites](docs/configuracao.md)
+[🏗️ Entenda os recursos e suas dependências](docs/arquitetura.md) · [⚙️ Consulte as variáveis e os limites](docs/configuracao.md)
 
-## Começo rápido
+<a id="começo-rápido"></a>
+
+## 🚀 Começo rápido
 
 Use um terminal Bash com o projeto aberto na pasta de `versions.tf`. Para criar a infraestrutura, você precisa de acesso à conta AWS, Terraform, AWS CLI v2 e plugin Session Manager. Se estiver preparando o ambiente pela primeira vez, siga o [guia de implantação](docs/01-implantacao.md).
 
@@ -70,26 +74,32 @@ sudo journalctl -u minecraft-setup -u minecraft-storage -u minecraft -f
 
 Quando o registro mostrar `Done`, abra **Multijogador → Conexão direta** no Minecraft Java 26.4.1 e cole o valor de `minecraft_address`. Se a conexão falhar, consulte o [diagnóstico por sintoma](docs/02-operacao.md#diagnóstico).
 
-## Documentação
+<a id="documentação"></a>
+
+## 📚 Documentação
 
 | Objetivo | Guia |
 | --- | --- |
-| Preparar o ambiente e entrar no jogo | [Implantação e primeiro acesso](docs/01-implantacao.md) |
-| Entender o caminho do tráfego e as permissões | [Rede, segurança e servidor](docs/arquitetura.md) |
-| Escolher a máquina, ajustar memória e entender o plano | [Variáveis, saídas e testes](docs/configuracao.md) |
-| Administrar o jogo e resolver falhas | [Operação e diagnóstico](docs/02-operacao.md) |
-| Salvar, restaurar ou atualizar o mundo | [Backup e atualização](docs/03-backup-e-atualizacao.md) |
-| Encerrar o ambiente | [Limpeza e verificação](docs/limpeza.md) |
-| Consultar siglas e termos | [Glossário](docs/glossario.md) |
+| Preparar o ambiente e entrar no jogo | [🚀 Implantação e primeiro acesso](docs/01-implantacao.md) |
+| Entender o caminho do tráfego e as permissões | [🏗️ Rede, segurança e servidor](docs/arquitetura.md) |
+| Escolher a máquina, ajustar memória e entender o plano | [⚙️ Variáveis, saídas e testes](docs/configuracao.md) |
+| Administrar o jogo e resolver falhas | [🛠️ Operação e diagnóstico](docs/02-operacao.md) |
+| Salvar, restaurar ou atualizar o mundo | [💾 Backup e atualização](docs/03-backup-e-atualizacao.md) |
+| Encerrar o ambiente | [🧹 Limpeza e verificação](docs/limpeza.md) |
+| Consultar siglas e termos | [📖 Glossário](docs/glossario.md) |
 
-## Limitações
+<a id="limitações"></a>
+
+## ⚠️ Limitações
 
 - **Disponibilidade.** Há uma EC2 em uma única sub-rede. Durante a compactação do backup, o jogo fica parado. Se a máquina falhar, outra instância não assume automaticamente.
 - **Atualizações.** A imagem do sistema é consultada na AWS por padrão. Uma imagem nova ou uma alteração no script de inicialização pode levar o Terraform a substituir a máquina. [O que observar no plano](docs/configuracao.md#mudanças-que-pedem-atenção).
 - **Compatibilidade.** O servidor usa a edição Java. O código fixa a versão do jogo e o instalador espera a arquitetura x86_64 do Amazon Linux 2023.
 - **Custos.** O volume de dados é um recurso adicional cobrado pela AWS. Parar a EC2 mantém os dois discos e o endereço público alocados. Confira os serviços alocados na região escolhida. [Preços da AWS](https://aws.amazon.com/pricing/).
 
-## Remoção
+<a id="remoção"></a>
+
+## 🧹 Remoção
 
 Depois de exportar o mundo e tratar o bucket opcional, gere o plano de remoção e confira cada recurso listado.
 

@@ -1,12 +1,14 @@
-[Início](../README.md) / **Backup e atualização** · [Operação](02-operacao.md) · [Limpeza](limpeza.md)
+[🏠 Início](../README.md) / **Backup e atualização** · [🛠️ Operação](02-operacao.md) · [🧹 Limpeza](limpeza.md)
 
-# Preservar e restaurar o mundo
+# 💾 Preservar e restaurar o mundo
 
-[Backup automático](#backup-automático) · [Exportação sem bucket](#exportação-sem-bucket) · [Restauração](#restauração) · [Atualização](#atualização)
+[💾 Backup automático](#backup-automático) · [📤 Exportação sem bucket](#exportação-sem-bucket) · [♻️ Restauração](#restauração) · [⬆️ Atualização](#atualização)
 
 O diretório `/srv/minecraft/server` fica no volume de dados independente da EC2. A pasta `/srv/minecraft/pending` pertence ao mesmo volume e fica fora do diretório compactado. Antes de substituir a máquina, guarde uma cópia **fora da instância** e confira se ela contém o mundo. O estado do Terraform guarda os identificadores da infraestrutura, não os arquivos do jogo.
 
-## Migração do layout antigo
+<a id="migração-do-layout-antigo"></a>
+
+## 📦 Migração do layout antigo
 
 > [!WARNING]
 > A primeira aplicação desta versão em uma instalação antiga pode substituir a EC2 e apagar os arquivos da raiz. O Terraform cria um disco de dados vazio e não transfere o mundo antigo automaticamente.
@@ -16,7 +18,9 @@ O diretório `/srv/minecraft/server` fica no volume de dados independente da EC2
 3. Revise o plano, aplique e aguarde a montagem do novo EBS e o início do jogo. Mantenha o acesso restrito ao operador até concluir a [restauração](#restauração).
 4. Confira o mundo pelo cliente e o ID de `world_volume_id`. Em substituições futuras, se esse volume for preservado, o serviço monta os dados existentes automaticamente.
 
-## Backup automático
+<a id="backup-automático"></a>
+
+## 💾 Backup automático
 
 ![O script obtém acesso exclusivo, pausa o jogo se estiver ativo, verifica o mundo, compacta os dados, volta a iniciar o jogo e envia o arquivo ao S3.](assets/backup.svg)
 
@@ -37,7 +41,9 @@ df -h /srv/minecraft
 
 Depois de corrigir a causa, inicie uma execução manual. Uma fila vazia e a mensagem de envio no registro indicam que os pacotes foram entregues. Se o bucket mudar, os pendentes serão enviados para o novo destino configurado.
 
-### Executar e confirmar
+<a id="executar-e-confirmar"></a>
+
+### ✅ Executar e confirmar
 
 **Na EC2**, consulte a próxima execução e, se puder interromper o jogo, solicite uma cópia agora.
 
@@ -72,7 +78,9 @@ mkdir -p backups-locais &&
 
 Os três caminhos devem aparecer. Um arquivo legível ainda precisa de um teste de restauração para confirmar que o jogo carrega o mundo correto. A [regra de expiração](../backups.tf) usa 14 dias por padrão, com o prazo configurável em `backup_retention_days`. [Como o S3 trata a expiração](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-expire-general-considerations.html).
 
-## Exportação sem bucket
+<a id="exportação-sem-bucket"></a>
+
+## 📤 Exportação sem bucket
 
 Este procedimento manual usa o encaminhamento de portas do Session Manager e Python 3 na EC2. O operador precisa de permissão para abrir uma sessão com o documento `AWS-StartPortForwardingSession`. Ele permite acessar pelo computador local uma porta que só escuta dentro da máquina. [Encaminhamento pelo Session Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-sessions-start.html).
 
@@ -121,11 +129,15 @@ rm -- "${PASTA:?}/mundo.tar.gz" && rmdir -- "$PASTA"
 
 O comando termina sem mensagem se a pasta estiver vazia. Se a variável estiver ausente, volte ao terminal em que criou a pasta. Para usar essa exportação no procedimento abaixo, envie o arquivo a um bucket S3 privado sob seu controle e use a chave correspondente.
 
-## Restauração
+<a id="restauração"></a>
+
+## ♻️ Restauração
 
 Comece pela mesma versão do servidor que gravou o mundo. Restaure somente arquivos de origem conhecida. Mantenha espaço para o arquivo baixado, o mundo atual e o conteúdo extraído. A restauração abaixo é manual e preserva a pasta anterior.
 
-### 1. Receber e conferir o pacote
+<a id="1-receber-e-conferir-o-pacote"></a>
+
+### 📥 1. Receber e conferir o pacote
 
 **No computador local**, use um perfil com acesso de leitura ao objeto. Ajuste a região do bucket e o caminho do arquivo. Se o bucket veio do projeto, consulte seu nome na saída `backup_bucket`. Gere um link de download com validade de 900 segundos.
 
@@ -156,7 +168,9 @@ sudo systemctl stop minecraft-backup.timer
 
 A parada do timer não interrompe uma cópia em andamento. O bloco seguinte aguarda até 120 segundos pelo mesmo bloqueio usado no backup. Se não conseguir obtê-lo, espere o backup terminar antes de repetir.
 
-### 2. Trocar o diretório do mundo
+<a id="2-trocar-o-diretório-do-mundo"></a>
+
+### 🔄 2. Trocar o diretório do mundo
 
 Na mesma sessão, o bloco abaixo extrai os arquivos em uma pasta separada, verifica os dados, para o serviço e guarda a pasta anterior com a data. Depois ele coloca a cópia em uso e inicia o jogo.
 
@@ -193,7 +207,9 @@ sudo journalctl -u minecraft -f
 
 Entre no servidor e confirme um ponto conhecido do mundo e os dados do jogador. Se o mundo estiver incorreto, mantenha o agendamento pausado e siga a reversão abaixo. Se estiver correto, pule para a conclusão.
 
-### 3. Reverter se necessário
+<a id="3-reverter-se-necessário"></a>
+
+### ↩️ 3. Reverter se necessário
 
 Use somente se a troca foi concluída e a pasta antiga ainda existe. Substitua o caminho de exemplo pelo que o procedimento imprimiu. O bloco verifica a pasta anterior, move o mundo restaurado para outro nome e recupera o original.
 
@@ -218,7 +234,9 @@ ROLLBACK
 
 Confira o registro e entre novamente no mundo. Se a verificação inicial falhar, confira o nome e a presença de `level.dat` na pasta antiga antes de repetir.
 
-### 4. Concluir a manutenção
+<a id="4-concluir-a-manutenção"></a>
+
+### ✅ 4. Concluir a manutenção
 
 Depois de verificar o mundo e a cópia externa, remova o pacote temporário da sessão de restauração.
 
@@ -235,7 +253,9 @@ sudo systemctl list-timers minecraft-backup.timer
 
 Confirme a presença do timer na listagem. A pasta anterior continua no disco e ocupa espaço até você decidir removê-la.
 
-## Atualização
+<a id="atualização"></a>
+
+## ⬆️ Atualização
 
 O projeto fixa a versão do servidor em [compute.tf](../compute.tf). Para consultar a versão estável mais recente e, em seguida, a versão configurada neste projeto, execute o [utilitário de consulta](../scripts/minecraft-version.py) no computador local com Python 3.
 
@@ -250,4 +270,4 @@ Para uma atualização planejada, preserve a cópia original, confira a versão 
 
 Valide a configuração, confira se o plano mantém o volume de dados e teste a atualização com uma cópia do mundo em ambiente separado. A nova instância usará o mundo existente assim que montar o volume. Para voltar à versão anterior do jogo, restaure os dados salvos **antes** da atualização. Um mundo salvo pela versão mais recente pode ter formato incompatível com a antiga.
 
-[Configuração e testes](configuracao.md) · [Limpeza](limpeza.md) · [Voltar ao README](../README.md)
+[⚙️ Configuração e testes](configuracao.md) · [🧹 Limpeza](limpeza.md) · [🏠 Voltar ao README](../README.md)
