@@ -1,0 +1,122 @@
+#!/bin/bash
+set -euo pipefail
+exec > >(tee -a /var/log/minecraft-bootstrap.log) 2>&1
+
+retry() {
+  local attempt
+  for attempt in {1..12}; do
+    if "$@"; then return 0; fi
+    if (( attempt < 12 )); then sleep 10; fi
+  done
+  return 1
+}
+
+echo "Instalando Minecraft Java ${minecraft.version}"
+systemctl enable --now amazon-ssm-agent
+# A associação do Elastic IP pode terminar após o início do cloud-init.
+retry dnf -y install java-25-amazon-corretto-headless
+java_bin=/usr/lib/jvm/java-25-amazon-corretto.x86_64/bin/java
+"$java_bin" -version
+
+if ! id minecraft >/dev/null 2>&1; then
+  useradd --system --user-group --home-dir /srv/minecraft --shell /sbin/nologin minecraft
+fi
+install -d -m 0755 /opt/minecraft
+install -d -o minecraft -g minecraft -m 0750 /srv/minecraft
+
+jar_temp=$(mktemp)
+trap 'rm -f -- "$jar_temp"' EXIT
+retry curl --fail --silent --show-error --location --proto '=https' \
+  --connect-timeout 10 --max-time 300 --output "$jar_temp" '${minecraft.url}'
+printf '%s  %s\n' '${minecraft.sha1}' "$jar_temp" | sha1sum --check --status
+install -m 0644 "$jar_temp" /opt/minecraft/server.jar
+
+printf 'eula=true\n' > /srv/minecraft/eula.txt
+if [[ ! -f /srv/minecraft/server.properties ]]; then
+  cat > /srv/minecraft/server.properties <<'EOF'
+server-port=25565
+level-name=world
+online-mode=true
+enforce-secure-profile=true
+enable-query=false
+enable-rcon=false
+motd=Minecraft na AWS | Lucas Bianchini
+max-players=8
+view-distance=8
+simulation-distance=6
+EOF
+fi
+chown minecraft:minecraft /srv/minecraft/{eula.txt,server.properties}
+chmod 0640 /srv/minecraft/{eula.txt,server.properties}
+
+cat > /etc/systemd/system/minecraft.service <<EOF
+[Unit]
+Description=Minecraft Java Server
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=4
+
+[Service]
+User=minecraft
+Group=minecraft
+WorkingDirectory=/srv/minecraft
+ExecStart=$java_bin -Xms1024M -Xmx${java_heap_mib}M -jar /opt/minecraft/server.jar nogui
+Restart=on-failure
+RestartSec=10s
+SuccessExitStatus=143
+TimeoutStopSec=180s
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/minecraft
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+%{ if backup_bucket != "" ~}
+command -v aws >/dev/null
+cat > /usr/local/sbin/minecraft-backup <<'EOF'
+${backup_script}EOF
+chmod 0750 /usr/local/sbin/minecraft-backup
+
+cat > /etc/systemd/system/minecraft-backup.service <<'EOF'
+[Unit]
+Description=Backup do mundo Minecraft para S3
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=BACKUP_BUCKET=${backup_bucket}
+Environment=AWS_DEFAULT_REGION=${aws_region}
+Environment=AWS_RETRY_MODE=standard
+Environment=AWS_MAX_ATTEMPTS=5
+ExecStart=/usr/local/sbin/minecraft-backup
+TimeoutStartSec=45min
+UMask=0077
+EOF
+
+cat > /etc/systemd/system/minecraft-backup.timer <<'EOF'
+[Unit]
+Description=Agenda backup diário do mundo Minecraft
+
+[Timer]
+OnCalendar=*-*-* 05:00:00 UTC
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target
+EOF
+%{ endif ~}
+
+systemctl daemon-reload
+systemctl enable --now minecraft.service
+%{ if backup_bucket != "" ~}
+systemctl enable --now minecraft-backup.timer
+%{ endif ~}
+echo "Bootstrap concluído. Acompanhe a geração do mundo com journalctl -u minecraft.service."

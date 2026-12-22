@@ -1,0 +1,34 @@
+name: Validar infraestrutura
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -lockfile=readonly
+      - run: terraform validate
+      - run: terraform test
+      - name: Verificar sintaxe dos scripts
+        shell: bash
+        run: |
+          bash -n scripts/backup.sh
+          for bucket in '""' '"example"'; do
+            printf 'base64encode(templatefile("scripts/bootstrap.sh.tftpl", { minecraft = local.minecraft, aws_region = "us-east-1", java_heap_mib = 2048, backup_bucket = %s, backup_script = file("scripts/backup.sh") }))\n' "$bucket" |
+              terraform console -var='player_cidrs=["203.0.113.14/32"]' -var='accept_minecraft_eula=true' |
+              tr -d '"\n' |
+              base64 --decode |
+              bash -n
+          done
