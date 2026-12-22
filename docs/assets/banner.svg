@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="408" viewBox="0 0 360 102" role="img" aria-labelledby="title desc">
+  <title id="title">Minecraft na AWS</title>
+  <desc id="desc">Paisagem em pixel art com uma cabana iluminada, pinheiros, montanhas e um lago ao pôr do sol.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#15204a"/><stop offset=".43" stop-color="#624f94"/><stop offset=".69" stop-color="#ed887d"/><stop offset="1" stop-color="#ffd08c"/></linearGradient>
+    <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#7781ac"/><stop offset="1" stop-color="#193958"/></linearGradient>
+    <linearGradient id="shade"><stop stop-color="#0e1d39"/><stop offset=".42" stop-color="#14203e" stop-opacity=".86"/><stop offset=".68" stop-color="#152649" stop-opacity="0"/></linearGradient>
+    <path id="pine" d="M-1 0v-4h-6v-2h2v-3h2v-2h-3v-2h2v-3h2v-1h-2v-2h2v-3h1v-4h2v4h1v3h2v2h-2v1h2v3h2v2H3v2h2v3h2v2H1v4z"/>
+    <path id="star" d="M0 -2h1v2h2v1H1v2H0V1h-2V0h2z"/>
+    <path id="line1" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h2v1h-2zM3 1h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM6 0h3v1h-3zM7 1h1v1h-1zM7 2h1v1h-1zM7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM6 6h3v1h-3zM10 0h1v1h-1zM14 0h1v1h-1zM10 1h2v1h-2zM14 1h1v1h-1zM10 2h2v1h-2zM14 2h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM10 4h1v1h-1zM13 4h2v1h-2zM10 5h1v1h-1zM13 5h2v1h-2zM10 6h1v1h-1zM14 6h1v1h-1zM16 0h5v1h-5zM16 1h1v1h-1zM16 2h1v1h-1zM16 3h4v1h-4zM16 4h1v1h-1zM16 5h1v1h-1zM16 6h5v1h-5zM23 0h4v1h-4zM22 1h1v1h-1zM22 2h1v1h-1zM22 3h1v1h-1zM22 4h1v1h-1zM22 5h1v1h-1zM23 6h4v1h-4zM28 0h4v1h-4zM28 1h1v1h-1zM32 1h1v1h-1zM28 2h1v1h-1zM32 2h1v1h-1zM28 3h4v1h-4zM28 4h1v1h-1zM30 4h1v1h-1zM28 5h1v1h-1zM31 5h1v1h-1zM28 6h1v1h-1zM32 6h1v1h-1zM35 0h3v1h-3zM34 1h1v1h-1zM38 1h1v1h-1zM34 2h1v1h-1zM38 2h1v1h-1zM34 3h5v1h-5zM34 4h1v1h-1zM38 4h1v1h-1zM34 5h1v1h-1zM38 5h1v1h-1zM34 6h1v1h-1zM38 6h1v1h-1zM40 0h5v1h-5zM40 1h1v1h-1zM40 2h1v1h-1zM40 3h4v1h-4zM40 4h1v1h-1zM40 5h1v1h-1zM40 6h1v1h-1zM46 0h5v1h-5zM48 1h1v1h-1zM48 2h1v1h-1zM48 3h1v1h-1zM48 4h1v1h-1zM48 5h1v1h-1zM48 6h1v1h-1z"/>
+    <path id="line2" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h2v1h-2zM4 1h1v1h-1zM0 2h2v1h-2zM4 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM3 4h2v1h-2zM0 5h1v1h-1zM3 5h2v1h-2zM0 6h1v1h-1zM4 6h1v1h-1zM7 0h3v1h-3zM6 1h1v1h-1zM10 1h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM6 3h5v1h-5zM6 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1zM17 0h3v1h-3zM16 1h1v1h-1zM20 1h1v1h-1zM16 2h1v1h-1zM20 2h1v1h-1zM16 3h5v1h-5zM16 4h1v1h-1zM20 4h1v1h-1zM16 5h1v1h-1zM20 5h1v1h-1zM16 6h1v1h-1zM20 6h1v1h-1zM22 0h1v1h-1zM26 0h1v1h-1zM22 1h1v1h-1zM26 1h1v1h-1zM22 2h1v1h-1zM26 2h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM22 5h2v1h-2zM25 5h2v1h-2zM22 6h1v1h-1zM26 6h1v1h-1zM29 0h4v1h-4zM28 1h1v1h-1zM28 2h1v1h-1zM29 3h3v1h-3zM32 4h1v1h-1zM32 5h1v1h-1zM28 6h4v1h-4z"/>
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        .stars { animation: shimmer 5s ease-in-out infinite alternate }
+        @keyframes shimmer { from { opacity: .55 } to { opacity: 1 } }
+      }
+    </style>
+  </defs>
+  <g shape-rendering="crispEdges">
+    <path fill="url(#sky)" d="M0 0H360V76H0z"/>
+    <g class="stars" fill="#ffe9bc">
+      <use xlink:href="#star" x="183" y="15"/><use xlink:href="#star" x="330" y="14"/>
+      <use xlink:href="#star" x="271" y="9"/><use xlink:href="#star" x="218" y="28"/>
+      <path d="M156 26h1v1h-1zM207 8h1v1h-1zM229 17h1v1h-1zM243 7h1v1h-1zM306 23h1v1h-1zM348 7h1v1h-1zM197 21h1v1h-1zM289 15h1v1h-1zM160 8h1v1h-1z"/>
+    </g>
+    <path fill="#ffb484" opacity=".2" d="M240 23h22v4h5v6h4v19h-5v6h-29v-5h-6V34h4v-6h5z"/>
+    <path fill="#ffe5a4" d="M245 29h12v2h4v4h2v12h-2v4h-4v2h-12v-2h-4v-4h-2V35h2v-4h4z"/>
+    <path fill="#fca58b" d="M194 39h17v-2h14v2h20v2h-51zM252 45h22v-2h12v2h16v2h-50zM270 30h15v-2h12v2h11v1h-38z"/>
+    <path fill="#8f6995" d="M98 69V48h52v-8h14v-7h9v5h7v6h8v4h14v6h17v-4h8v-4h7v-3h6v4h7v4h12v-3h7v-6h6v-5h7v4h5v5h7v5h14v5h55v23H98z"/>
+    <path fill="#524d82" d="M90 78V52h48V41h16v-4h14v6h12v6h9v5h12v5h13v-4h9v-4h6v4h7v5h9v4h12v-5h11v-4h6v-4h9v-6h7v-4h5v-3h5v-4h6v7h7v6h9v4h11v-7h28v35z"/>
+    <path fill="#303f70" d="M0 75V53h139v5h26v-3h11v3h11v4h14v3h10v-3h10v4h13v2h17v-2h11v-3h12v-5h18v-4h68v22z"/>
+    <path fill="url(#lake)" d="M0 73H360V102H0z"/>
+    <path fill="#ecac97" d="M238 73h28v1h-28zM243 76h16v1h-16zM249 79h19v1h-19zM236 82h19v1h-19zM247 86h13v1h-13zM239 90h8v1h-8zM254 96h14v1h-14z"/>
+    <path fill="#abc1cd" opacity=".55" d="M211 76h15v1h-15zM224 79h12v1h-12zM208 84h13v1h-13zM266 85h12v1h-12zM226 93h8v1h-8zM275 89h21v1h-21zM219 88h12v1h-12z"/>
+    <g fill="#243558">
+      <use xlink:href="#pine" transform="translate(175 74) scale(1.4)"/>
+      <use xlink:href="#pine" transform="translate(187 74) scale(0.96)"/>
+      <use xlink:href="#pine" transform="translate(197 74) scale(1.1)"/>
+      <use xlink:href="#pine" transform="translate(205 74) scale(0.68)"/>
+      <use xlink:href="#pine" transform="translate(211 74) scale(0.5)"/>
+      <use xlink:href="#pine" transform="translate(218 74) scale(0.45)"/>
+      <use xlink:href="#pine" transform="translate(224 74) scale(0.34)"/>
+      <use xlink:href="#pine" transform="translate(268 74) scale(0.45)"/>
+      <use xlink:href="#pine" transform="translate(274 74) scale(0.74)"/>
+      <use xlink:href="#pine" transform="translate(283 74) scale(1)"/>
+      <use xlink:href="#pine" transform="translate(291 74) scale(0.72)"/>
+      <use xlink:href="#pine" transform="translate(321 74) scale(1.5)"/>
+      <use xlink:href="#pine" transform="translate(342 70) scale(1.96)"/>
+      <use xlink:href="#pine" transform="translate(354 74) scale(1.43)"/>
+    </g>
+    <path fill="#172c45" d="M148 69h49v3h19v4h-14v5h-54zM277 70h6v-3h31v-3h46v27h-19v-3h-22v-4h-24v-3h-17v-3h-8v-3h7z"/>
+    <path fill="#45766d" d="M275 72h10v-3h43v-2h32v4h-30v2h-39v2h-16z"/>
+    <!-- Abrigo de madeira e luzes refletidas na margem -->
+    <path fill="#473049" d="M287 72V55h46v17z"/>
+    <path fill="#975151" d="M288 71V54h19v17zM292 50h12v4h-12z"/>
+    <path fill="#371f3a" d="M316 44V34h5v10zM283 57v-3h3v-3h3v-3h3v-3h3v-3h3v-2h25v3h3v3h3v3h3v3h3v5z"/>
+    <path fill="#cb6a4d" d="M283 54h3v-3h3v-3h3v-3h3v-3h3v-2h25v3h-23v2h-3v3h-3v3h-3v3h-3v2h-5z"/>
+    <path fill="#6f4053" d="M302 44h23v3h-20zM307 49h21v3h-18z"/>
+    <path fill="#351f37" d="M295 72V60h7v12zM288 58h19v1h-19zM287 71h45v2h-45zM315 33h7v2h-7z"/>
+    <path fill="#ffb05c" d="M296 61h4v10h-4zM289 61h4v5h-4zM303 61h3v5h-3zM312 60h6v6h-6zM322 60h6v6h-6z"/>
+    <path fill="#ffefa8" d="M312 60h2v5h-2zM322 60h2v5h-2zM296 61h2v9h-2zM289 61h2v4h-2z"/>
+    <path fill="#f9cdb3" opacity=".53" d="M317 30h3v-3h-3zM313 25h5v-3h-5zM308 20h6v-3h-6zM304 14h4v-2h-4z"/>
+    <path fill="#df905e" d="M296 73h4v2h-5v2h-6v-2h7zM285 77h7v1h-7zM297 86h6v1h-6zM305 89h7v1h-7zM296 94h12v1h-12z"/>
+    <path fill="#10243b" d="M0 77h182v3h10v3h10v4h11v3h-11v4h18v4h17v4H0zM301 102v-4h16v-4h9v-4h13v-3h8v-5h13v20z"/>
+    <g fill="#10243b">
+      <use xlink:href="#pine" transform="translate(161 87) scale(2.1)"/><use xlink:href="#pine" transform="translate(183 88) scale(1.5)"/>
+      <use xlink:href="#pine" transform="translate(345 85) scale(1.7)"/><use xlink:href="#pine" transform="translate(359 91) scale(2.4)"/>
+    </g>
+    <path fill="url(#shade)" d="M0 0h360v102H0z"/>
+    <path fill="#ffbd76" d="M16 15h3v3h-3zM21 15h3v3h-3zM26 15h3v3h-3z"/>
+    <g transform="translate(16 28) scale(2.85)">
+      <use xlink:href="#line1" y="1" fill="#2a4b62"/><use xlink:href="#line1" fill="#f9f5df"/>
+      <use xlink:href="#line2" y="10.5" fill="#214d5e"/><use xlink:href="#line2" y="9.5" fill="#83f3cf"/>
+    </g>
+  </g>
+  <g font-family="Consolas, monospace" font-weight="bold" fill="#f7f3de">
+    <text x="33" y="18.5" font-size="4.9" letter-spacing=".65">TERRAFORM</text>
+    <text x="16" y="89" font-size="5.1" letter-spacing=".48">JAVA EDITION  /  LUCAS BIANCHINI LEITE</text>
+  </g>
+</svg>

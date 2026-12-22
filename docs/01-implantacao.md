@@ -1,16 +1,27 @@
-# 01 · Do zero ao primeiro acesso
+[Início](../README.md) / **Implantação** · [Configuração](configuracao.md) · [Operação](02-operacao.md)
 
-[Início](../README.md) · [Operação →](02-operacao.md)
+# Implantação e primeiro acesso
 
-## 1. Preparar o ambiente
+![A configuração passa por um plano antes da aplicação. A associação do endereço e a inicialização da máquina podem ocorrer em paralelo. O último passo é testar o login.](assets/implantacao.svg)
 
-No Windows, use PowerShell para instalar o WSL se ainda precisar dele.
+## Ferramentas
+
+Os exemplos usam **Bash**, o interpretador de comandos do Linux. No Windows, o Windows Subsystem for Linux (WSL) permite usar o Ubuntu. Se precisar instalá-lo, abra o PowerShell como administrador e solicite a distribuição Ubuntu.
 
 ```powershell
 wsl --install -d Ubuntu
 ```
 
-Abra o terminal Ubuntu após concluir a instalação. Instale o Git, o Terraform **1.17.3**, a AWS CLI **v2** e o plugin **Session Manager** na distribuição Linux. Se você já usa Linux, siga os mesmos passos no seu terminal. [Instalar Terraform](https://developer.hashicorp.com/terraform/install) · [Instalar AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) · [Instalar plugin Session Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html).
+Reinicie o Windows se solicitado e crie o usuário local ao abrir o Ubuntu. A partir daqui, use o terminal Ubuntu para todos os comandos. Instale as ferramentas no mesmo ambiente em que vai executar o Terraform.
+
+| Ferramenta | Para que serve | Instalação |
+| --- | --- | --- |
+| Git | Baixa o projeto e mantém o histórico de arquivos | [Git para Linux](https://git-scm.com/downloads/linux) |
+| Terraform | Lê os arquivos `.tf` e calcula as mudanças na infraestrutura | [Binários da versão usada na automação](https://releases.hashicorp.com/terraform/1.17.3/) |
+| AWS CLI v2 | Interface de linha de comando da AWS para autenticação e operação | [Guia da AWS](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) |
+| Plugin Session Manager | Abre o terminal remoto pelo serviço da AWS | [Instalação por sistema](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) |
+
+Confira, na ordem, as versões do Git, Terraform, AWS CLI e plugin.
 
 ```bash
 git --version
@@ -19,67 +30,128 @@ aws --version
 session-manager-plugin --version
 ```
 
-## 2. Autenticar e conferir a conta
+Cada linha deve imprimir uma versão. Se vir `command not found`, confirme se instalou a ferramenta no Linux e se o diretório do executável está no `PATH`, a lista de locais em que o terminal procura programas. O projeto aceita Terraform a partir de 1.17.3 e abaixo de 1.18.0.
 
-Se sua conta usa IAM Identity Center, configure o perfil uma vez. Use o perfil e a região habilitados na sua conta.
+## Conta e permissões
+
+Use uma conta AWS em que você possa criar recursos de laboratório. Um **perfil** identifica as configurações de acesso usadas pela AWS CLI. O Terraform pode usar o mesmo perfil. A região padrão deste projeto é `us-east-1`, definida em [variables.tf](../variables.tf).
+
+Se sua organização usa **IAM Identity Center**, o serviço de login centralizado da AWS, obtenha com o administrador o endereço de acesso e a região do serviço. Para cadastrar um perfil local, execute o assistente e selecione a conta e a função autorizadas.
 
 ```bash
 aws configure sso --profile minecraft-lab
+```
+
+O assistente deve gravar o perfil após a autorização no navegador. Se a conta não aparecer, confira a atribuição de acesso com o administrador. Para quem já tem acesso configurado por outro método, basta usar o nome do próprio perfil. [Configuração oficial do Identity Center](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html).
+
+Para iniciar ou renovar uma sessão do Identity Center, faça o login abaixo.
+
+```bash
 aws sso login --profile minecraft-lab
+```
+
+Após o navegador confirmar o login, selecione o perfil neste terminal. A segunda linha consulta a identidade ativa.
+
+```bash
 export AWS_PROFILE=minecraft-lab
 aws sts get-caller-identity
 ```
 
-O perfil que provisiona recursos precisa de acesso a VPC/EC2 e EBS, leitura do parâmetro público da AMI no SSM, criação de função e perfil IAM e `iam:PassRole` para passar essa função à EC2. Com backup ativo, também precisa de permissões de provisionamento S3. A identidade que abre a sessão precisa das permissões do Session Manager. Use uma conta ou perfil autorizado para laboratório. [Configurar AWS CLI com SSO](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html).
+Confira se `Account` identifica a conta esperada e se `Arn` corresponde à identidade escolhida. Repita a seleção de perfil em um terminal novo. A região do login pode ser diferente da região dos recursos.
 
-## 3. Configurar o laboratório
+**Antes de aplicar**, confirme que a identidade pode gerenciar a rede, EC2, volumes, endereço público e os recursos de IAM do projeto. IAM controla identidades e permissões na AWS. O operador precisa poder passar a função à EC2 (`iam:PassRole`), consultar o parâmetro da imagem pelo Systems Manager e abrir sessões. Com backup ativo, também precisa gerenciar o bucket S3. [Permissões por identidade](arquitetura.md#quem-pode-fazer-o-quê).
+
+## Baixar e configurar
+
+O primeiro comando baixa o repositório. O segundo entra na pasta que contém `versions.tf`. Se já tiver essa pasta, abra-a diretamente.
 
 ```bash
 git clone https://github.com/Lucasbianchleite/terraform-na-aws.git
 cd terraform-na-aws
-cp terraform.tfvars.example terraform.tfvars
-nano terraform.tfvars
 ```
 
-| Variável | O que preencher |
-| --- | --- |
-| `aws_region` | A região em que sua conta vai criar a EC2. O exemplo usa `us-east-1` |
-| `player_cidrs` | O IPv4 **público de saída** de cada jogador com `/32`. Substitua os endereços reservados do exemplo |
-| `accept_minecraft_eula` | Leia os termos e altere para `true` se aceitar |
-| `instance_type`, `java_heap_mib` | Comece com `t3.medium` e `2048` MiB |
-| `enable_backups` | Decida antes do primeiro deploy. Ativar depois modifica o bootstrap e pode substituir a instância |
-
-[Leia o EULA do Minecraft](https://www.minecraft.net/eula).
-
-## 4. Revisar e aplicar
+Se o GitHub responder `Repository not found`, confira o endereço e a conta autenticada com acesso ao repositório privado. Para preparar os valores locais sem sobrescrever um arquivo existente, copie o modelo.
 
 ```bash
-terraform init
+cp -n terraform.tfvars.example terraform.tfvars
+```
+
+Abra `terraform.tfvars` no editor. O Terraform lê esse arquivo automaticamente. Os valores abaixo aparecem no [modelo](../terraform.tfvars.example).
+
+```hcl
+player_cidrs = ["203.0.113.10/32"]
+```
+
+Troque o endereço reservado pelo IPv4 público de saída da sua conexão. O sufixo `/32` seleciona um endereço específico. Para mais jogadores, inclua os demais endereços entre aspas, separados por vírgulas. Um endereço da rede doméstica, como `192.168.1.10`, não identifica o jogador na internet.
+
+Leia o [contrato de licença do Minecraft](https://www.minecraft.net/eula). A variável `accept_minecraft_eula` precisa ser `true` para o plano passar. Se desejar o agendamento diário, configure também `enable_backups = true` antes da primeira implantação. [Todas as variáveis](configuracao.md).
+
+## Plano e criação
+
+O Terraform baixa o provedor, o componente que conversa com a AWS. A opção `-lockfile=readonly` conserva a seleção de versão registrada no repositório. A validação seguinte confere se os arquivos são compatíveis entre si.
+
+```bash
+terraform init -lockfile=readonly
 terraform validate
+```
+
+Após as confirmações de inicialização e configuração válida, gere o plano e abra o arquivo salvo para revisar as ações.
+
+```bash
 terraform plan -out=minecraft.tfplan
 terraform show minecraft.tfplan
+```
+
+Leia a legenda do plano. `+` indica criação, `~` indica atualização, `-` indica remoção e `-/+` indica substituição com remoção primeiro. Confira a região escolhida no arquivo de variáveis, as origens da porta 25565, o disco e os recursos opcionais. Se mudou qualquer valor depois da revisão, gere um novo plano.
+
+> [!WARNING]
+> Aplicar o plano cria recursos cobrados pela AWS. Um plano salvo já representa sua aprovação. Revise-o antes de executar a próxima linha. [Comportamento do Terraform](https://developer.hashicorp.com/terraform/cli/commands/apply).
+
+Aplique apenas o plano que acabou de conferir.
+
+```bash
 terraform apply minecraft.tfplan
 ```
 
-Confira no plano as portas, os CIDRs, o tipo de EC2 e os recursos de armazenamento. Em uma nova implantação, são esperados uma VPC, uma instância, um Elastic IP e o perfil IAM. Com backups ativos aparecem também os recursos S3. Se aparecer uma substituição da EC2 em uma instalação existente, preserve o mundo antes de aplicar.
+Procure `Apply complete!` e as saídas do projeto. O Terraform registra localmente em `terraform.tfstate` a relação entre os nomes no código e os recursos da AWS. Guarde esse arquivo para as próximas operações. [Estado e arquivos locais](configuracao.md#estado-local).
 
-<!-- Adicionar captura do resumo do terraform plan. -->
+## Primeiro login
 
-## 5. Verificar o servidor
+Para consultar o endereço do jogo, o identificador da máquina e o comando de sessão administrativa, liste as saídas do Terraform.
 
 ```bash
-terraform output -raw minecraft_address
-terraform output -raw ssm_command
+terraform output
 ```
 
-Execute o comando SSM exibido. O registro da EC2 no SSM pode demorar na primeira inicialização. Dentro da sessão, veja o resultado do cloud-init e acompanhe o Minecraft.
+Copie o conteúdo de `ssm_command` sem as aspas externas e execute-o no terminal local. Ele abre uma sessão na EC2. Se o destino ainda não estiver conectado, consulte o [diagnóstico do Session Manager](02-operacao.md#diagnóstico).
+
+Dentro da EC2, espere o **cloud-init**, programa que executa o instalador da máquina na primeira inicialização, terminar.
 
 ```bash
 sudo cloud-init status --wait
+```
+
+Espere o estado `done`. Se aparecer erro, consulte `/var/log/minecraft-bootstrap.log`. Depois, confira o serviço e acompanhe os registros do jogo.
+
+```bash
 sudo systemctl status minecraft --no-pager
 sudo journalctl -u minecraft -f
 ```
 
-Quando aparecer `Done` no log, abra **Minecraft Java 26.4.1 → Multiplayer → Direct Connection** e cole o endereço de `minecraft_address`. Teste a partir de um IP que consta em `player_cidrs`.
+O serviço deve estar `active (running)`. Aguarde a mensagem `Done` no registro do Minecraft. Use **Ctrl+C** para sair do acompanhamento dos registros. No cliente Minecraft **Java 26.4.1**, abra **Multijogador → Conexão direta**, cole `minecraft_address` e entre no mundo. Esse teste confirma a conexão a partir do IP autorizado.
 
-<!-- Adicionar capturas de Multiplayer, endereço e primeiro login. -->
+<!-- Inserir aqui a captura do primeiro acesso, com os identificadores pessoais ocultos. -->
+
+## Problemas na implantação
+
+| Sintoma | Onde verificar |
+| --- | --- |
+| Versão do Terraform incompatível | Compare a versão instalada com `required_version` em [versions.tf](../versions.tf) |
+| Falha ao instalar o provedor | Verifique a conectividade com o registro da HashiCorp e a presença de `.terraform.lock.hcl` |
+| Perfil ausente ou sessão expirada | Confira `AWS_PROFILE` e renove o login do perfil |
+| Erro de variável | Confira se `terraform.tfvars` está na raiz, os prefixos de rede e o aceite da licença |
+| `AccessDenied` ou `UnauthorizedOperation` | Localize a ação negada na mensagem e confira as permissões da identidade ativa |
+| Criação interrompida | Preserve o estado. Corrija a causa e gere um novo plano na mesma pasta para identificar o que ainda falta |
+| Jogo indisponível após o término do plano | Examine o cloud-init, o serviço e as regras de entrada nessa ordem |
+
+[Voltar ao README](../README.md) · [Operar o servidor](02-operacao.md)

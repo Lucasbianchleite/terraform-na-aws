@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="548" viewBox="0 0 960 548" role="img" aria-labelledby="title desc">
+  <title id="title">Como o servidor se conecta à AWS</title>
+  <desc id="desc">O jogador entra pelo IP público na porta 25565. A EC2 inicia conexões de saída para o Systems Manager e, se habilitado, o S3. O mundo fica no volume raiz da instância.</desc>
+  <rect width="960" height="548" rx="16" fill="#0f1e37"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <path fill="#ffc184" d="M30 30h8v8h-8zM43 30h8v8h-8zM56 30h8v8h-8z"/>
+    <text x="80" y="42" font-size="25" fill="#f4f7ff" text-anchor="start" font-weight="700">Como o servidor se conecta à AWS</text>
+    <rect x="263" y="72" width="436" height="452" rx="16" fill="#132641" stroke="#647fa1" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="283" y="104" font-size="19" fill="#c3d0e3" text-anchor="start" font-weight="700">VPC  ·  10.47.0.0/16</text>
+    <rect x="30" y="133" width="199" height="82" rx="10" fill="#172c48" stroke="#80e7c8" stroke-width="1.6"/>
+    <text x="129.5" y="169" font-size="21" fill="#80e7c8" text-anchor="middle" font-weight="700">Jogador</text>
+    <text x="129.5" y="196" font-size="17" fill="#f4f7ff" text-anchor="middle">Minecraft Java</text>
+    <rect x="288" y="133" width="386" height="82" rx="10" fill="#172c48" stroke="#80e7c8" stroke-width="1.6"/>
+    <text x="481" y="169" font-size="21" fill="#80e7c8" text-anchor="middle" font-weight="700">Internet Gateway</text>
+    <text x="481" y="196" font-size="17" fill="#f4f7ff" text-anchor="middle">Entrada pelo Elastic IP</text>
+    <path d="M229 174H283" fill="none" stroke="#80e7c8" stroke-width="2.8"/><path d="M0 0l-10 -6v12z" fill="#80e7c8" transform="translate(285 174) rotate(0)"/>
+    <text x="129" y="244" font-size="18" fill="#80e7c8" text-anchor="middle" font-weight="700">TCP 25565</text>
+    <rect x="280" y="260" width="402" height="245" rx="12" fill="#192f4a" stroke="#5d829e"/>
+    <text x="481" y="290" font-size="18" fill="#c3d0e3" text-anchor="middle" font-weight="700">Sub-rede pública  ·  10.47.10.0/24</text>
+    <path d="M481 216V254" fill="none" stroke="#80e7c8" stroke-width="2.8"/><path d="M0 0l-10 -6v12z" fill="#80e7c8" transform="translate(481 257) rotate(90)"/>
+    <rect x="302" y="310" width="358" height="78" rx="10" fill="#172c48" stroke="#80e7c8" stroke-width="1.6"/>
+    <text x="481" y="344" font-size="21" fill="#80e7c8" text-anchor="middle" font-weight="700">EC2  ·  Amazon Linux 2023</text>
+    <text x="481" y="371" font-size="17" fill="#f4f7ff" text-anchor="middle">Acesso filtrado por IP de origem</text>
+    <rect x="302" y="418" width="358" height="71" rx="10" fill="#172c48" stroke="#c3b0ff" stroke-width="1.6"/>
+    <text x="481" y="448.5" font-size="21" fill="#c3b0ff" text-anchor="middle" font-weight="700">Disco EBS criptografado</text>
+    <text x="481" y="475.5" font-size="17" fill="#f4f7ff" text-anchor="middle">/srv/minecraft/world</text>
+    <path d="M481 389v28" stroke="#c3b0ff" stroke-width="3"/>
+    <rect x="30" y="306" width="199" height="86" rx="10" fill="#172c48" stroke="#c3b0ff" stroke-width="1.6"/>
+    <text x="129.5" y="344" font-size="21" fill="#c3b0ff" text-anchor="middle" font-weight="700">S3 privado</text>
+    <text x="129.5" y="371" font-size="17" fill="#f4f7ff" text-anchor="middle">Backup opcional</text>
+    <path d="M302 349H233" fill="none" stroke="#c3b0ff" stroke-width="2.8" stroke-dasharray="6 5"/><path d="M0 0l-10 -6v12z" fill="#c3b0ff" transform="translate(230 349) rotate(180)"/>
+    <text x="129" y="423" font-size="17" fill="#c3d0e3" text-anchor="middle">Envio por HTTPS</text>
+    <rect x="733" y="133" width="197" height="82" rx="10" fill="#172c48" stroke="#ffc184" stroke-width="1.6"/>
+    <text x="831.5" y="169" font-size="21" fill="#ffc184" text-anchor="middle" font-weight="700">Administrador</text>
+    <text x="831.5" y="196" font-size="17" fill="#f4f7ff" text-anchor="middle">Sessão pela AWS</text>
+    <rect x="733" y="306" width="197" height="86" rx="10" fill="#172c48" stroke="#ffc184" stroke-width="1.6"/>
+    <text x="831.5" y="344" font-size="21" fill="#ffc184" text-anchor="middle" font-weight="700">Systems Manager</text>
+    <text x="831.5" y="371" font-size="17" fill="#f4f7ff" text-anchor="middle">Session Manager</text>
+    <path d="M831 215V302" fill="none" stroke="#ffc184" stroke-width="2.8"/><path d="M0 0l-10 -6v12z" fill="#ffc184" transform="translate(831 304) rotate(90)"/>
+    <path d="M660 349H729" fill="none" stroke="#ffc184" stroke-width="2.8"/><path d="M0 0l-10 -6v12z" fill="#ffc184" transform="translate(731 349) rotate(0)"/>
+    <text x="831" y="423" font-size="17" fill="#c3d0e3" text-anchor="middle">Agente da EC2</text>
+    <text x="831" y="447" font-size="17" fill="#c3d0e3" text-anchor="middle">Saída HTTPS · 443</text>
+  </g>
+</svg>

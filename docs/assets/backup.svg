@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="402" viewBox="0 0 960 402" role="img" aria-labelledby="title desc">
+  <title id="title">Backup diário do mundo</title>
+  <desc id="desc">Quando habilitado, o timer inicia o backup às 05:00 UTC com atraso aleatório de até cinco minutos. Se o jogo estiver ativo, o script o para e inicia novamente antes do envio ao S3.</desc>
+  <rect width="960" height="402" rx="16" fill="#0f1e37"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <path fill="#ffc184" d="M30 30h8v8h-8zM43 30h8v8h-8zM56 30h8v8h-8z"/>
+    <text x="80" y="42" font-size="25" fill="#f4f7ff" text-anchor="start" font-weight="700">Backup diário do mundo</text>
+    <text x="30" y="79" font-size="19" fill="#c3d0e3" text-anchor="start">Com o backup habilitado, o agendamento é às 05:00 UTC, com atraso aleatório de até 5 min.</text>
+    <rect x="30" y="110" width="262" height="85" rx="10" fill="#172c48" stroke="#94ceff" stroke-width="1.6"/>
+    <text x="161" y="147.5" font-size="21" fill="#94ceff" text-anchor="middle" font-weight="700">1   Reservar acesso</text>
+    <text x="161" y="174.5" font-size="17" fill="#f4f7ff" text-anchor="middle">Obter o bloqueio exclusivo</text>
+    <rect x="349" y="110" width="262" height="85" rx="10" fill="#172c48" stroke="#ffc184" stroke-width="1.6"/>
+    <text x="480" y="147.5" font-size="21" fill="#ffc184" text-anchor="middle" font-weight="700">2   Pausar o jogo</text>
+    <text x="480" y="174.5" font-size="17" fill="#f4f7ff" text-anchor="middle">Só se estava ativo</text>
+    <rect x="668" y="110" width="262" height="85" rx="10" fill="#172c48" stroke="#ffc184" stroke-width="1.6"/>
+    <text x="799" y="147.5" font-size="21" fill="#ffc184" text-anchor="middle" font-weight="700">3   Verificar o mundo</text>
+    <text x="799" y="174.5" font-size="17" fill="#f4f7ff" text-anchor="middle">Conferir world/level.dat</text>
+    <path d="M292 152H344" fill="none" stroke="#ffc184" stroke-width="2.8"/><path d="M0 0l-10 -6v12z" fill="#ffc184" transform="translate(347 152) rotate(0)"/>
+    <path d="M611 152H663" fill="none" stroke="#ffc184" stroke-width="2.8"/><path d="M0 0l-10 -6v12z" fill="#ffc184" transform="translate(666 152) rotate(0)"/>
+    <path d="M799 195V241" fill="none" stroke="#ffc184" stroke-width="2.8"/><path d="M0 0l-10 -6v12z" fill="#ffc184" transform="translate(799 243) rotate(90)"/>
+    <rect x="668" y="245" width="262" height="85" rx="10" fill="#172c48" stroke="#ffc184" stroke-width="1.6"/>
+    <text x="799" y="282.5" font-size="21" fill="#ffc184" text-anchor="middle" font-weight="700">4   Compactar</text>
+    <text x="799" y="309.5" font-size="17" fill="#f4f7ff" text-anchor="middle">Criar o arquivo .tar.gz</text>
+    <rect x="349" y="245" width="262" height="85" rx="10" fill="#172c48" stroke="#80e7c8" stroke-width="1.6"/>
+    <text x="480" y="282.5" font-size="21" fill="#80e7c8" text-anchor="middle" font-weight="700">5   Retomar o jogo</text>
+    <text x="480" y="309.5" font-size="17" fill="#f4f7ff" text-anchor="middle">Só se o script o parou</text>
+    <rect x="30" y="245" width="262" height="85" rx="10" fill="#172c48" stroke="#c3b0ff" stroke-width="1.6"/>
+    <text x="161" y="282.5" font-size="21" fill="#c3b0ff" text-anchor="middle" font-weight="700">6   Enviar ao S3</text>
+    <text x="161" y="309.5" font-size="17" fill="#f4f7ff" text-anchor="middle">Gravar no prefixo world/</text>
+    <path d="M668 288H616" fill="none" stroke="#80e7c8" stroke-width="2.8"/><path d="M0 0l-10 -6v12z" fill="#80e7c8" transform="translate(613 288) rotate(180)"/>
+    <path d="M349 288H297" fill="none" stroke="#c3b0ff" stroke-width="2.8"/><path d="M0 0l-10 -6v12z" fill="#c3b0ff" transform="translate(294 288) rotate(180)"/>
+    <text x="30" y="374" font-size="18" fill="#c3d0e3" text-anchor="start">Durante o envio, o jogo já pode iniciar. O script remove a cópia temporária ao sair.</text>
+  </g>
+</svg>
