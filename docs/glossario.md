@@ -44,7 +44,7 @@
 | --- | --- |
 | EC2 | Serviço de máquinas virtuais da AWS. Uma máquina individual é chamada de instância |
 | AMI | Imagem usada para criar a instância com o sistema operacional |
-| EBS e gp3 | Serviço de discos da AWS e o tipo de volume de uso geral escolhido para o disco raiz |
+| EBS e gp3 | Serviço de discos da AWS e o tipo de volume de uso geral escolhido para os discos do sistema e do mundo |
 | S3, bucket e prefixo | Armazenamento de objetos, contêiner que os reúne e começo do nome dos objetos. Os backups têm o prefixo `world/` |
 | User data e cloud-init | Conteúdo de inicialização enviado à EC2 e programa Linux que o executa no primeiro boot |
 | systemd e timer | Gerenciador de serviços do Linux e unidade que programa uma execução, como o backup diário |

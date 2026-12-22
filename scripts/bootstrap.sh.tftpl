@@ -2,6 +2,48 @@
 set -euo pipefail
 exec > >(tee -a /var/log/minecraft-bootstrap.log) 2>&1
 
+# O cloud-init registra os serviços sem esperar pela rede ou pelo anexo.
+systemctl enable --now amazon-ssm-agent
+install -d -m 0755 /opt/minecraft
+if ! id minecraft >/dev/null 2>&1; then
+  useradd --system --user-group --home-dir /srv/minecraft/server --shell /sbin/nologin minecraft
+fi
+
+cat > /opt/minecraft/storage.sh <<'STORAGE'
+${chomp(storage_script)}
+STORAGE
+chmod 0750 /opt/minecraft/storage.sh
+cat > /etc/systemd/system/minecraft-storage.service <<'UNIT'
+[Unit]
+Description=Montar volume EBS do mundo
+Before=minecraft.service minecraft-backup.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/minecraft/storage.sh ${world_volume}
+TimeoutStartSec=5min
+UNIT
+
+cat > /opt/minecraft/setup.sh <<'SETUP'
+#!/bin/bash
+set -euo pipefail
+exec > >(tee -a /var/log/minecraft-bootstrap.log) 2>&1
+systemctl start minecraft-storage.service
+mountpoint -q /srv/minecraft
+if [[ -f /opt/minecraft/installed ]]; then
+  systemctl start minecraft.service
+%{ if backup_bucket != "" ~}
+  systemctl start minecraft-backup.timer
+%{ endif ~}
+  exit 0
+fi
+
+# O Elastic IP é associado depois que a API da EC2 cria a máquina.
+metadata=http://169.254.169.254/latest
+token=$(curl -fsS --max-time 5 -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' "$metadata/api/token")
+curl -fsS --max-time 5 -H "X-aws-ec2-metadata-token: $token" "$metadata/meta-data/public-ipv4" >/dev/null
+
 retry() {
   local attempt
   for attempt in {1..12}; do
@@ -12,17 +54,10 @@ retry() {
 }
 
 echo "Instalando Minecraft Java ${minecraft.version}"
-systemctl enable --now amazon-ssm-agent
-# A associação do Elastic IP pode terminar após o início do cloud-init.
 retry dnf -y install java-25-amazon-corretto-headless
 java_bin=/usr/lib/jvm/java-25-amazon-corretto.x86_64/bin/java
 "$java_bin" -version
 
-if ! id minecraft >/dev/null 2>&1; then
-  useradd --system --user-group --home-dir /srv/minecraft --shell /sbin/nologin minecraft
-fi
-install -d -m 0755 /opt/minecraft
-install -d -o minecraft -g minecraft -m 0750 /srv/minecraft
 
 jar_temp=$(mktemp)
 trap 'rm -f -- "$jar_temp"' EXIT
@@ -31,9 +66,9 @@ retry curl --fail --silent --show-error --location --proto '=https' \
 printf '%s  %s\n' '${minecraft.sha1}' "$jar_temp" | sha1sum --check --status
 install -m 0644 "$jar_temp" /opt/minecraft/server.jar
 
-printf 'eula=true\n' > /srv/minecraft/eula.txt
-if [[ ! -f /srv/minecraft/server.properties ]]; then
-  cat > /srv/minecraft/server.properties <<'EOF'
+printf 'eula=true\n' > /srv/minecraft/server/eula.txt
+if [[ ! -f /srv/minecraft/server/server.properties ]]; then
+  cat > /srv/minecraft/server/server.properties <<'EOF'
 server-port=25565
 level-name=world
 online-mode=true
@@ -46,21 +81,22 @@ view-distance=8
 simulation-distance=6
 EOF
 fi
-chown minecraft:minecraft /srv/minecraft/{eula.txt,server.properties}
-chmod 0640 /srv/minecraft/{eula.txt,server.properties}
+chown minecraft:minecraft /srv/minecraft/server/{eula.txt,server.properties}
+chmod 0640 /srv/minecraft/server/{eula.txt,server.properties}
 
 cat > /etc/systemd/system/minecraft.service <<EOF
 [Unit]
 Description=Minecraft Java Server
 Wants=network-online.target
-After=network-online.target
+Requires=minecraft-storage.service
+After=network-online.target minecraft-storage.service
 StartLimitIntervalSec=300
 StartLimitBurst=4
 
 [Service]
 User=minecraft
 Group=minecraft
-WorkingDirectory=/srv/minecraft
+WorkingDirectory=/srv/minecraft/server
 ExecStart=$java_bin -Xms1024M -Xmx${java_heap_mib}M -jar /opt/minecraft/server.jar nogui
 Restart=on-failure
 RestartSec=10s
@@ -71,7 +107,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectHome=true
 ProtectSystem=strict
-ReadWritePaths=/srv/minecraft
+ReadWritePaths=/srv/minecraft/server
 
 [Install]
 WantedBy=multi-user.target
@@ -80,14 +116,16 @@ EOF
 %{ if backup_bucket != "" ~}
 command -v aws >/dev/null
 cat > /usr/local/sbin/minecraft-backup <<'EOF'
-${backup_script}EOF
+${chomp(backup_script)}
+EOF
 chmod 0750 /usr/local/sbin/minecraft-backup
 
 cat > /etc/systemd/system/minecraft-backup.service <<'EOF'
 [Unit]
 Description=Backup do mundo Minecraft para S3
 Wants=network-online.target
-After=network-online.target
+Requires=minecraft-storage.service
+After=network-online.target minecraft-storage.service
 
 [Service]
 Type=oneshot
@@ -115,8 +153,32 @@ EOF
 %{ endif ~}
 
 systemctl daemon-reload
-systemctl enable --now minecraft.service
+systemctl start minecraft.service
 %{ if backup_bucket != "" ~}
-systemctl enable --now minecraft-backup.timer
+systemctl start minecraft-backup.timer
 %{ endif ~}
+touch /opt/minecraft/installed
 echo "Bootstrap concluído. Acompanhe a geração do mundo com journalctl -u minecraft.service."
+SETUP
+chmod 0750 /opt/minecraft/setup.sh
+cat > /etc/systemd/system/minecraft-setup.service <<'UNIT'
+[Unit]
+Description=Preparar Minecraft após conectar EBS e Elastic IP
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/opt/minecraft/setup.sh
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=45s
+TimeoutStartSec=20min
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable minecraft-setup.service
+systemctl start --no-block minecraft-setup.service

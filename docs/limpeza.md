@@ -2,7 +2,7 @@
 
 # Remover o ambiente
 
-A remoção definitiva exclui a EC2, o volume raiz com os arquivos do jogo e o endereço público reservado. Para uma pausa temporária, consulte [como parar e voltar a iniciar a máquina](02-operacao.md#parar-e-voltar-a-iniciar-a-máquina).
+A remoção definitiva exclui a EC2, o volume raiz, o disco independente do mundo (inclusive os backups pendentes) e o endereço público reservado. Para uma pausa temporária, consulte [como parar e voltar a iniciar a máquina](02-operacao.md#parar-e-voltar-a-iniciar-a-máquina).
 
 > [!CAUTION]
 > Uma falha ao excluir o bucket pode ocorrer **depois** de a EC2 ter sido removida. Verifique o backup externo antes de iniciar a destruição.
@@ -23,6 +23,8 @@ Compare a conta, a região informada em `ssm_command` e o `instance_id` com a m�
 
 - **Com backup ativo**, execute uma última cópia e baixe o arquivo para fora do bucket. Aguarde a confirmação de envio antes de pausar o agendamento.
 - **Com backup desativado**, use o [procedimento de exportação manual](03-backup-e-atualizacao.md#exportação-sem-bucket) antes de desligar a máquina.
+
+Na EC2, confira `sudo ls -lh /srv/minecraft/pending/`. Um pacote nessa pasta ainda pode não ter chegado ao S3. Resolva o envio antes de remover a infraestrutura.
 
 Confirme que o arquivo contém o mundo e as configurações. Se o mundo for importante, conclua um [teste de restauração](03-backup-e-atualizacao.md#restauração) antes de apagar a origem.
 
@@ -90,7 +92,7 @@ Após uma remoção completa, a lista deve estar vazia. Confira também no conso
 
 | Serviço | Resultado esperado |
 | --- | --- |
-| EC2 e EBS | Instância encerrada e volume raiz removido |
+| EC2 e EBS | Instância encerrada e ambos os volumes removidos. Confira o ID de `world_volume_id` anotado antes da destruição |
 | Elastic IP | Endereço do projeto liberado |
 | VPC | Rede e recursos associados removidos |
 | IAM | Função e perfil de instância do laboratório removidos |

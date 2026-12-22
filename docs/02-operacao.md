@@ -20,10 +20,12 @@ Na EC2, consulte o andamento da configuração inicial e as últimas mensagens d
 
 ```bash
 sudo cloud-init status --long
+sudo journalctl -u minecraft-storage -u minecraft-setup -b -n 50 --no-pager
+sudo findmnt --mountpoint /srv/minecraft
 sudo tail -n 100 /var/log/minecraft-bootstrap.log
 ```
 
-O estado esperado é `done` e o instalador deve registrar `Bootstrap concluído`. Se o log terminar antes disso, procure erros de pacote, download ou verificação do arquivo. O instalador usa `set -euo pipefail` e interrompe a execução em caso de falha não tratada.
+O cloud-init deve indicar `done`, a montagem deve exibir o disco XFS e o instalador deve registrar `Bootstrap concluído` na primeira instalação. O serviço `minecraft-setup` repete a preparação após 45 segundos em caso de falha. Confira o ID do EBS em `terraform output -raw world_volume_id` no computador local e compare com o número de série em `lsblk -o NAME,SERIAL,MOUNTPOINT` na EC2. O número de série NVMe omite o hífen do ID. Se o log terminar antes disso, procure erros de pacote, download ou verificação do arquivo. O instalador usa `set -euo pipefail` e interrompe a execução em caso de falha não tratada.
 
 Para confirmar se o processo do jogo está ativo e se terminou de carregar o mundo, consulte o serviço e as mensagens do último boot.
 
@@ -46,10 +48,11 @@ Uma linha em `LISTEN` confirma a escuta local. Se o cliente ainda não consegue 
 
 | Local na EC2 | O que contém |
 | --- | --- |
+| `/srv/minecraft/pending/` | Pacotes completos que aguardam confirmação do S3. Acesso restrito ao administrador |
 | `/opt/minecraft/server.jar` | Executável oficial do servidor Java |
-| `/srv/minecraft/world/` | Dados persistidos do mundo. O backup exige `level.dat` com conteúdo |
-| `/srv/minecraft/server.properties` | Configurações do jogo |
-| `/srv/minecraft/eula.txt` | Registro de aceite da licença criado pelo instalador |
+| `/srv/minecraft/server/world/` | Dados persistidos do mundo. O backup exige `level.dat` com conteúdo |
+| `/srv/minecraft/server/server.properties` | Configurações do jogo |
+| `/srv/minecraft/server/eula.txt` | Registro de aceite da licença criado pelo instalador |
 | `/etc/systemd/system/minecraft.service` | Serviço que executa o jogo com o usuário de sistema `minecraft` |
 | `/var/log/minecraft-bootstrap.log` | Registro do instalador |
 | `/usr/local/sbin/minecraft-backup` | Script instalado somente quando o backup está habilitado |
@@ -77,7 +80,7 @@ Avise os jogadores e aguarde o fim de qualquer backup. Para alterar a mensagem d
 
 ```bash
 sudo systemctl stop minecraft
-sudoedit /srv/minecraft/server.properties
+sudoedit /srv/minecraft/server/server.properties
 ```
 
 Se o editor falhar, confira a permissão e a presença do arquivo antes de voltar a iniciar o jogo. Preserve `level-name=world` para o backup continuar localizando o mundo. A porta 25565 também aparece na rede e na saída do Terraform.
@@ -135,7 +138,7 @@ free -h
 df -h /srv/minecraft
 ```
 
-Compare a memória disponível em `available` e o espaço livre em `Avail` com a atividade do servidor. Um disco cheio também impede a criação do arquivo temporário de backup. Se a pasta não existir, revise o log de instalação.
+Compare a memória disponível em `available` e o espaço livre em `Avail` com a atividade do servidor. Para aumentar o disco de dados, eleve `world_size_gib`, revise o plano e aplique. Aguarde o novo tamanho aparecer em `lsblk` e reinicie a EC2 em uma janela de manutenção. O serviço de montagem expande o sistema de arquivos XFS a cada inicialização. Se a pasta não existir, revise o log de instalação.
 
 <!-- Inserir aqui uma captura do serviço ativo, sem identificadores da conta. -->
 

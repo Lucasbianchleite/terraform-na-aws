@@ -57,6 +57,34 @@ run "reject_open_firewall" {
   expect_failures = [var.player_cidrs]
 }
 
+run "reject_host_in_network" {
+  command = plan
+
+  variables {
+    player_cidrs = ["203.0.113.10/24"]
+  }
+
+  expect_failures = [var.player_cidrs]
+}
+
+run "persistent_world" {
+  command = plan
+
+  variables {
+    player_cidrs   = ["203.0.113.0/24"]
+    world_size_gib = 40
+  }
+
+  assert {
+    condition = (
+      aws_ebs_volume.world.encrypted && aws_ebs_volume.world.size == 40 &&
+      aws_volume_attachment.world.stop_instance_before_detaching &&
+      !aws_volume_attachment.world.force_detach
+    )
+    error_message = "O disco de dados deve ser independente, criptografado e desanexado com a EC2 parada."
+  }
+}
+
 run "reject_heap_above_instance_capacity" {
   command = plan
 

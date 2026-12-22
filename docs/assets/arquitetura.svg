@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="548" viewBox="0 0 960 548" role="img" aria-labelledby="title desc">
   <title id="title">Como o servidor se conecta à AWS</title>
-  <desc id="desc">O jogador entra pelo IP público na porta 25565. A EC2 inicia conexões de saída para o Systems Manager e, se habilitado, o S3. O mundo fica no volume raiz da instância.</desc>
+  <desc id="desc">O jogador entra pelo IP público na porta 25565. A EC2 inicia conexões de saída para o Systems Manager e, se habilitado, o S3. O mundo fica no volume de dados independente.</desc>
   <rect width="960" height="548" rx="16" fill="#0f1e37"/>
   <g font-family="Arial, Helvetica, sans-serif">
     <path fill="#ffc184" d="M30 30h8v8h-8zM43 30h8v8h-8zM56 30h8v8h-8z"/>
@@ -22,8 +22,8 @@
     <text x="481" y="344" font-size="21" fill="#80e7c8" text-anchor="middle" font-weight="700">EC2  ·  Amazon Linux 2023</text>
     <text x="481" y="371" font-size="17" fill="#f4f7ff" text-anchor="middle">Acesso filtrado por IP de origem</text>
     <rect x="302" y="418" width="358" height="71" rx="10" fill="#172c48" stroke="#c3b0ff" stroke-width="1.6"/>
-    <text x="481" y="448.5" font-size="21" fill="#c3b0ff" text-anchor="middle" font-weight="700">Disco EBS criptografado</text>
-    <text x="481" y="475.5" font-size="17" fill="#f4f7ff" text-anchor="middle">/srv/minecraft/world</text>
+    <text x="481" y="448.5" font-size="21" fill="#c3b0ff" text-anchor="middle" font-weight="700">EBS de dados persistente</text>
+    <text x="481" y="475.5" font-size="17" fill="#f4f7ff" text-anchor="middle">/srv/minecraft/server/world</text>
     <path d="M481 389v28" stroke="#c3b0ff" stroke-width="3"/>
     <rect x="30" y="306" width="199" height="86" rx="10" fill="#172c48" stroke="#c3b0ff" stroke-width="1.6"/>
     <text x="129.5" y="344" font-size="21" fill="#c3b0ff" text-anchor="middle" font-weight="700">S3 privado</text>

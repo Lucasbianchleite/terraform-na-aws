@@ -19,11 +19,11 @@
     <path d="M800 158V183H250V201" fill="none" stroke="#ffc184" stroke-width="2.8"/><path d="M0 0l-10 -6v12z" fill="#ffc184" transform="translate(250 203) rotate(90)"/>
     <path d="M800 183H708V201" fill="none" stroke="#ffc184" stroke-width="2.8"/><path d="M0 0l-10 -6v12z" fill="#ffc184" transform="translate(708 203) rotate(90)"/>
     <rect x="30" y="205" width="436" height="81" rx="10" fill="#172c48" stroke="#ffc184" stroke-width="1.6"/>
-    <text x="248" y="240.5" font-size="21" fill="#ffc184" text-anchor="middle" font-weight="700">Associação do Elastic IP</text>
-    <text x="248" y="267.5" font-size="17" fill="#f4f7ff" text-anchor="middle">O Terraform liga o IPv4 à instância</text>
+    <text x="248" y="240.5" font-size="21" fill="#ffc184" text-anchor="middle" font-weight="700">Elastic IP e disco de dados</text>
+    <text x="248" y="267.5" font-size="17" fill="#f4f7ff" text-anchor="middle">O Terraform associa o IP e anexa o EBS</text>
     <rect x="494" y="205" width="436" height="81" rx="10" fill="#172c48" stroke="#ffc184" stroke-width="1.6"/>
     <text x="712" y="240.5" font-size="21" fill="#ffc184" text-anchor="middle" font-weight="700">Inicialização da EC2</text>
-    <text x="712" y="267.5" font-size="17" fill="#f4f7ff" text-anchor="middle">O instalador tenta baixar Java e o jogo</text>
+    <text x="712" y="267.5" font-size="17" fill="#f4f7ff" text-anchor="middle">O instalador espera o disco e o IPv4</text>
     <path d="M248 286V313H480V336" fill="none" stroke="#80e7c8" stroke-width="2.8"/><path d="M0 0l-10 -6v12z" fill="#80e7c8" transform="translate(480 338) rotate(90)"/>
     <path d="M712 286V313H480" stroke="#80e7c8" stroke-width="2.8" fill="none"/>
     <rect x="30" y="340" width="900" height="74" rx="10" fill="#172c48" stroke="#80e7c8" stroke-width="1.6"/>

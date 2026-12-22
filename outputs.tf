@@ -1,3 +1,8 @@
+output "world_volume_id" {
+  description = "Volume EBS que contém os dados persistentes do servidor."
+  value       = aws_ebs_volume.world.id
+}
+
 output "minecraft_address" {
   description = "Endereço a inserir no multiplayer do Minecraft Java."
   value       = "${aws_eip.minecraft.public_ip}:25565"

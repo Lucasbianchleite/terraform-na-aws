@@ -2,6 +2,7 @@ aws_region      = "us-east-1"
 instance_type   = "t3.medium"
 java_heap_mib   = 2048
 volume_size_gib = 25
+world_size_gib  = 25
 
 # Substitua o endereço de documentação pelo IPv4 público de cada jogador.
 player_cidrs = ["203.0.113.10/32"]

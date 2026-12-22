@@ -27,7 +27,7 @@ Todos os trechos desta seção vêm de [network.tf](../network.tf). Os nomes na 
 
 **Por que existe uma rota para toda a internet?** A rota escolhe o destino do tráfego. O Security Group filtra quais conexões podem começar. Aqui a entrada só permite os IPs cadastrados na porta do jogo. O protocolo TCP mantém a conexão entre cliente e servidor. O tráfego de resposta é permitido pelo grupo de segurança para conexões já estabelecidas.
 
-A máquina nasce com `associate_public_ip_address = false`. O Terraform associa o Elastic IP em uma etapa separada. O instalador pode começar antes dessa associação e, por isso, repete as tentativas de instalar o Java e baixar o jogo. [Elastic IP na AWS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html).
+A máquina nasce com `associate_public_ip_address = false`. O Terraform associa o Elastic IP em uma etapa separada. O instalador espera que o serviço de metadados da EC2 (IMDSv2) informe um IPv4 público antes de baixar pacotes. Se a rede ainda não estiver pronta, o systemd repete a preparação após a falha. [Elastic IP na AWS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html).
 
 ## Quem pode fazer o quê
 
@@ -68,7 +68,7 @@ data "aws_ssm_parameter" "al2023" {
 
 O bloco `aws_instance.minecraft` reúne a imagem, a sub-rede, o grupo de segurança e o perfil IAM. Ele também exige tokens para consultar os metadados da máquina (`http_tokens = "required"`). Sem a instância, nenhum processo executaria o servidor.
 
-O **EBS** é o armazenamento em disco ligado à EC2. Neste projeto, o volume raiz guarda o sistema operacional e os dados do jogo. O trecho abaixo pertence à própria instância.
+O **EBS** é o armazenamento em disco ligado à EC2. O volume raiz guarda o sistema operacional e o instalador. O trecho abaixo pertence à própria instância.
 
 ```hcl
   root_block_device {
@@ -79,14 +79,23 @@ O **EBS** é o armazenamento em disco ligado à EC2. Neste projeto, o volume rai
   }
 ```
 
-Um reinício conserva o disco. A opção `delete_on_termination = true` faz a AWS apagá-lo ao encerrar a instância. O projeto não cria um segundo volume independente para o mundo.
+Um reinício conserva o disco. A opção `delete_on_termination = true` faz a AWS apagá-lo ao encerrar a instância. Os dados ficam em um segundo volume descrito em [storage.tf](../storage.tf).
+
+| Recurso | Papel |
+| --- | --- |
+| `aws_ebs_volume.world` | Cria o disco criptografado na mesma zona da sub-rede com `availability_zone = aws_subnet.public.availability_zone`. O disco independe do ID da EC2 |
+| `aws_volume_attachment.world` | Anexa o disco à instância. Antes de desconectar o volume, o Terraform solicita a parada da máquina. A remoção forçada está desativada |
+
+O [serviço de montagem](../scripts/storage.sh) localiza o disco NVMe pelo número de série correspondente ao ID do EBS. Recusa dispositivos particionados, ocupados em outro caminho ou com assinatura inesperada. Em um disco sem assinatura e com o primeiro MiB zerado, cria o sistema de arquivos XFS. Em um volume XFS existente, monta e expande o sistema de arquivos. A montagem em `/srv/minecraft` precisa funcionar antes de iniciar o jogo. [Identificação de volumes na AWS](https://docs.aws.amazon.com/ebs/latest/userguide/identify-nvme-ebs-device.html).
+
+O volume acompanha a substituição da EC2 na mesma zona. Trocar de zona ou região requer planejamento de migração. A destruição completa do Terraform exclui também o volume de dados.
 
 ### O que acontece no primeiro boot
 
 O Terraform preenche o [modelo de inicialização](../scripts/bootstrap.sh.tftpl) com a região, a memória do Java, os dados da versão e a configuração de backup. O Linux usa o cloud-init para executar esse script na primeira inicialização.
 
-1. O script ativa o agente SSM e instala o pacote `java-25-amazon-corretto-headless`. Esse Java roda sem interface gráfica.
-2. Cria o usuário de sistema `minecraft` e prepara `/srv/minecraft` para dados e `/opt/minecraft` para o programa.
+1. O cloud-init ativa o agente SSM, cria o usuário de sistema `minecraft` e registra os serviços de armazenamento e preparação.
+2. O serviço `minecraft-setup` inicia a montagem e aguarda o IP público na instalação. Ele instala o pacote `java-25-amazon-corretto-headless`. Em novos boots da mesma máquina, o marcador `/opt/minecraft/installed` permite reutilizar a instalação e iniciar o servidor após montar o disco.
 3. Baixa o arquivo oficial `server.jar`. Antes de instalá-lo, confere o SHA-1 do download com o valor registrado em `compute.tf`. Uma divergência interrompe o processo.
 4. Grava o aceite da licença e cria `server.properties` se o arquivo estiver ausente. A configuração do Terraform exige o aceite explícito no plano.
 5. Registra `minecraft.service` no **systemd**, que gerencia os serviços Linux. O processo executa como usuário `minecraft`, inicia com o sistema e tenta reiniciar após falhas.

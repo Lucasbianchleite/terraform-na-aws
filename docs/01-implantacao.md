@@ -86,6 +86,8 @@ Troque o endereço reservado pelo IPv4 público de saída da sua conexão. O suf
 
 Leia o [contrato de licença do Minecraft](https://www.minecraft.net/eula). A variável `accept_minecraft_eula` precisa ser `true` para o plano passar. Se desejar o agendamento diário, configure também `enable_backups = true` antes da primeira implantação. [Todas as variáveis](configuracao.md).
 
+Se já usou a versão que gravava no disco raiz, siga a [migração](03-backup-e-atualizacao.md#migração-do-layout-antigo) antes de aplicar qualquer plano.
+
 ## Plano e criação
 
 O Terraform baixa o provedor, o componente que conversa com a AWS. A opção `-lockfile=readonly` conserva a seleção de versão registrada no repositório. A validação seguinte confere se os arquivos são compatíveis entre si.
@@ -102,7 +104,7 @@ terraform plan -out=minecraft.tfplan
 terraform show minecraft.tfplan
 ```
 
-Leia a legenda do plano. `+` indica criação, `~` indica atualização, `-` indica remoção e `-/+` indica substituição com remoção primeiro. Confira a região escolhida no arquivo de variáveis, as origens da porta 25565, o disco e os recursos opcionais. Se mudou qualquer valor depois da revisão, gere um novo plano.
+Leia a legenda do plano. `+` indica criação, `~` indica atualização, `-` indica remoção e `-/+` indica substituição com remoção primeiro. Confira a região escolhida no arquivo de variáveis, as origens da porta 25565, o volume raiz, `aws_ebs_volume.world`, `aws_volume_attachment.world` e os recursos opcionais. Se mudou qualquer valor depois da revisão, gere um novo plano.
 
 > [!WARNING]
 > Aplicar o plano cria recursos cobrados pela AWS. Um plano salvo já representa sua aprovação. Revise-o antes de executar a próxima linha. [Comportamento do Terraform](https://developer.hashicorp.com/terraform/cli/commands/apply).
@@ -131,11 +133,11 @@ Dentro da EC2, espere o **cloud-init**, programa que executa o instalador da má
 sudo cloud-init status --wait
 ```
 
-Espere o estado `done`. Se aparecer erro, consulte `/var/log/minecraft-bootstrap.log`. Depois, confira o serviço e acompanhe os registros do jogo.
+O estado `done` indica que o cloud-init registrou o instalador. A preparação continua em segundo plano. Confira a montagem do volume, o instalador e o jogo. Se o serviço do jogo ainda não existir, veja as mensagens de `minecraft-setup` e `minecraft-storage`.
 
 ```bash
-sudo systemctl status minecraft --no-pager
-sudo journalctl -u minecraft -f
+sudo systemctl status minecraft-storage minecraft-setup minecraft --no-pager
+sudo journalctl -u minecraft-storage -u minecraft-setup -u minecraft -f
 ```
 
 O serviço deve estar `active (running)`. Aguarde a mensagem `Done` no registro do Minecraft. Use **Ctrl+C** para sair do acompanhamento dos registros. No cliente Minecraft **Java 26.4.1**, abra **Multijogador → Conexão direta**, cole `minecraft_address` e entre no mundo. Esse teste confirma a conexão a partir do IP autorizado.
