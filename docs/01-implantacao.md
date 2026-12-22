@@ -76,7 +76,9 @@ git clone https://github.com/Lucasbianchleite/terraform-na-aws.git
 cd terraform-na-aws
 ```
 
-Se o GitHub responder `Repository not found`, confira o endereço e a conta autenticada com acesso ao repositório privado. Para preparar os valores locais sem sobrescrever um arquivo existente, copie o modelo.
+Se o Git avisar que a pasta já existe, abra-a e procure `versions.tf` e `terraform.tfvars.example`. Se aparecer `Repository not found`, confira a URL do repositório.
+
+Para preparar os valores locais sem sobrescrever um arquivo existente, copie o modelo.
 
 ```bash
 cp -n terraform.tfvars.example terraform.tfvars
