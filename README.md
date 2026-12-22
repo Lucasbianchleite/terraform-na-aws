@@ -9,7 +9,7 @@ O projeto cria um servidor **Minecraft Java Edition 26.4.1** em uma máquina vir
 Os jogadores se conectam pelo mesmo endereço público, inclusive depois de parar e iniciar a máquina. Você escolhe os IPs autorizados e administra o servidor pelo AWS Systems Manager.
 
 > [!IMPORTANT]
-> **O mundo fica no disco da máquina.** O Terraform apaga esse disco ao substituir ou destruir a instância. O backup diário vem desativado. Decida se quer habilitá-lo antes de criar o servidor e guarde uma cópia externa antes de qualquer substituição. [Como preservar o mundo](docs/03-backup-e-atualizacao.md).
+> **Já tem uma instalação antiga?** Antes do primeiro `apply` desta versão, [exporte o mundo do disco raiz](docs/03-backup-e-atualizacao.md#migração-do-layout-antigo). O novo disco começa vazio. Depois da migração, substituir somente a EC2 conserva o mundo. Destruir o ambiente exclui os dois volumes.
 
 ## Arquitetura
 
@@ -20,8 +20,8 @@ Os jogadores se conectam pelo mesmo endereço público, inclusive depois de para
 | Jogo | Servidor oficial Java Edition, sem modificações. Autenticação de contas ativa e limite configurado de 8 jogadores |
 | Máquina virtual | Amazon EC2 `t3.medium` com Amazon Linux 2023 e Corretto 25. Memória máxima do Java de 2.048 MiB por padrão |
 | Acesso | IPv4 público reservado (Elastic IP), entrada TCP 25565 por origem e administração pelo Session Manager |
-| Disco | Amazon EBS, volume raiz `gp3` criptografado de 25 GiB por padrão |
-| Backup opcional | Arquivo compactado em armazenamento privado no Amazon S3. Retenção padrão de 14 dias |
+| Disco | Dois volumes Amazon EBS `gp3` criptografados, por padrão 25 GiB para o sistema e 25 GiB para os dados |
+| Backup opcional | Desativado por padrão. Quando ativo, mantém localmente envios pendentes e guarda os backups no S3 por 14 dias por padrão |
 | Ferramentas | Terraform 1.17.3 no fluxo de validação e provedor AWS 6.75.0 no [arquivo de versões travadas](.terraform.lock.hcl) |
 
 [Entenda os recursos e suas dependências](docs/arquitetura.md) · [Consulte as variáveis e os limites](docs/configuracao.md)
@@ -65,7 +65,7 @@ terraform apply minecraft.tfplan
 Ao final, use o comando exibido em `ssm_command` para abrir a sessão administrativa. Dentro dela, acompanhe a inicialização do jogo.
 
 ```bash
-sudo journalctl -u minecraft -f
+sudo journalctl -u minecraft-setup -u minecraft-storage -u minecraft -f
 ```
 
 Quando o registro mostrar `Done`, abra **Multijogador → Conexão direta** no Minecraft Java 26.4.1 e cole o valor de `minecraft_address`. Se a conexão falhar, consulte o [diagnóstico por sintoma](docs/02-operacao.md#diagnóstico).
@@ -87,7 +87,7 @@ Quando o registro mostrar `Done`, abra **Multijogador → Conexão direta** no M
 - **Disponibilidade.** Há uma EC2 em uma única sub-rede. Durante a compactação do backup, o jogo fica parado. Se a máquina falhar, outra instância não assume automaticamente.
 - **Atualizações.** A imagem do sistema é consultada na AWS por padrão. Uma imagem nova ou uma alteração no script de inicialização pode levar o Terraform a substituir a máquina. [O que observar no plano](docs/configuracao.md#mudanças-que-pedem-atenção).
 - **Compatibilidade.** O servidor usa a edição Java. O código fixa a versão do jogo e o instalador espera a arquitetura x86_64 do Amazon Linux 2023.
-- **Custos.** Parar a EC2 preserva recursos como disco e endereço público. Confira os serviços alocados na região escolhida. [Preços da AWS](https://aws.amazon.com/pricing/).
+- **Custos.** O volume de dados é um recurso adicional cobrado pela AWS. Parar a EC2 mantém os dois discos e o endereço público alocados. Confira os serviços alocados na região escolhida. [Preços da AWS](https://aws.amazon.com/pricing/).
 
 ## Remoção
 

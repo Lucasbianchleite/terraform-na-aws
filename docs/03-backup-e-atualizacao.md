@@ -4,7 +4,17 @@
 
 [Backup automático](#backup-automático) · [Exportação sem bucket](#exportação-sem-bucket) · [Restauração](#restauração) · [Atualização](#atualização)
 
-O diretório `/srv/minecraft` fica no disco raiz da EC2. Antes de substituir a máquina, guarde uma cópia **fora da instância** e confira se ela contém o mundo. O estado do Terraform guarda os identificadores da infraestrutura, não os arquivos do jogo.
+O diretório `/srv/minecraft/server` fica no volume de dados independente da EC2. A pasta `/srv/minecraft/pending` pertence ao mesmo volume e fica fora do diretório compactado. Antes de substituir a máquina, guarde uma cópia **fora da instância** e confira se ela contém o mundo. O estado do Terraform guarda os identificadores da infraestrutura, não os arquivos do jogo.
+
+## Migração do layout antigo
+
+> [!WARNING]
+> A primeira aplicação desta versão em uma instalação antiga pode substituir a EC2 e apagar os arquivos da raiz. O Terraform cria um disco de dados vazio e não transfere o mundo antigo automaticamente.
+
+1. Antes de aplicar, bloqueie novas entradas durante a manutenção e salve uma cópia externa da máquina antiga. Se já houver backup, confira o download. Para a [exportação manual](#exportação-sem-bucket), na máquina antiga use `-C /srv/minecraft .` no comando de compactação. Na nova, use `-C /srv/minecraft/server .`.
+2. Confira o arquivo baixado e mantenha-o fora da infraestrutura. Para a restauração abaixo, tenha uma cópia em um bucket privado acessível ao operador. Se a máquina antiga já usa o bucket do projeto, mantenha os backups habilitados durante a migração.
+3. Revise o plano, aplique e aguarde a montagem do novo EBS e o início do jogo. Mantenha o acesso restrito ao operador até concluir a [restauração](#restauração).
+4. Confira o mundo pelo cliente e o ID de `world_volume_id`. Em substituições futuras, se esse volume for preservado, o serviço monta os dados existentes automaticamente.
 
 ## Backup automático
 
@@ -14,9 +24,18 @@ Defina `enable_backups = true` antes da primeira implantação para criar um buc
 
 O [instalador](../scripts/bootstrap.sh.tftpl) configura o timer, o agendador do Linux. O horário é **05:00 UTC**, com atraso aleatório de até cinco minutos. Com `Persistent=true`, uma execução perdida pode acontecer assim que o timer voltar a ficar ativo. Combine a janela com os jogadores.
 
-O [script de backup](../scripts/backup.sh) usa um bloqueio exclusivo em `/run/lock/minecraft-world.lock` para evitar operações simultâneas. Se o serviço estava ativo, o script o para, confere o encerramento e exige um arquivo `world/level.dat` com conteúdo. Ele compacta `/srv/minecraft`, exceto `logs`, `libraries` e `versions`.
+O [script de backup](../scripts/backup.sh) usa um bloqueio exclusivo em `/run/lock/minecraft-world.lock` para evitar operações simultâneas. Se o serviço estava ativo, o script o para, confere o encerramento e exige um arquivo `world/level.dat` com conteúdo. Ele compacta `/srv/minecraft/server`, exceto `logs`, `libraries` e `versions`.
 
-O script volta a iniciar o serviço antes de enviar o arquivo ao caminho `world/` do bucket. Se o jogo já estava parado, continua parado. Se a compactação falhar após o script parar o jogo, a rotina de saída tenta iniciá-lo novamente. A cópia temporária é removida ao sair, inclusive quando o envio falha.
+O script volta a iniciar o serviço antes de enviar o arquivo ao caminho `world/` do bucket. Se o jogo já estava parado, continua parado. Se a compactação falhar após o script parar o jogo, a rotina de saída tenta iniciá-lo novamente. Um pacote completo só é removido após o envio confirmado. Se o envio falhar, a próxima execução tenta reenviá-lo antes de parar o jogo ou criar outro pacote. Se o S3 continuar indisponível, o serviço falha e preserva a fila. Arquivos parciais da compactação são descartados.
+
+Antes da pausa, o script compara o espaço disponível com o tamanho aparente dos dados mais 512 MiB de margem. Essa estimativa pode ser conservadora. Se faltar espaço, o serviço cancela a cópia antes de interromper o servidor. Para verificar a fila e o volume na EC2, consulte:
+
+```bash
+sudo ls -lh /srv/minecraft/pending/
+df -h /srv/minecraft
+```
+
+Depois de corrigir a causa, inicie uma execução manual. Uma fila vazia e a mensagem de envio no registro indicam que os pacotes foram entregues. Se o bucket mudar, os pendentes serão enviados para o novo destino configurado.
 
 ### Executar e confirmar
 
@@ -33,7 +52,7 @@ O timer deve listar o próximo disparo. O segundo comando espera o fim do servi�
 sudo journalctl -u minecraft-backup.service -n 50 --no-pager
 ```
 
-Procure `Backup gravado em s3://` e guarde o nome do arquivo. Se o registro apontar falta de espaço, confira o disco de `/var/tmp`. Para `AccessDenied`, confira a função da EC2 e o prefixo de destino. Um serviço do tipo `oneshot` pode aparecer como inativo após terminar com sucesso.
+Procure `Backup gravado em s3://` e guarde o nome do arquivo. Se o registro apontar falta de espaço, confira o volume de `/srv/minecraft`. Para `AccessDenied`, confira a função da EC2 e o prefixo de destino. Um serviço do tipo `oneshot` pode aparecer como inativo após terminar com sucesso.
 
 **No computador local**, use um perfil autorizado a listar e baixar os objetos. Obtenha o bucket pelo Terraform e liste o conteúdo do prefixo de backups.
 
@@ -63,7 +82,7 @@ Este procedimento manual usa o encaminhamento de portas do Session Manager e Pyt
 PASTA=$(mktemp -d /var/tmp/export-mundo.XXXXXXXX) &&
   sudo systemctl stop minecraft &&
   sudo tar --exclude=./logs --exclude=./libraries --exclude=./versions \
-    -czf - -C /srv/minecraft . > "$PASTA/mundo.tar.gz"
+    -czf - -C /srv/minecraft/server . > "$PASTA/mundo.tar.gz"
 sudo systemctl start minecraft
 ```
 
@@ -144,8 +163,9 @@ Na mesma sessão, o bloco abaixo extrai os arquivos em uma pasta separada, verif
 ```bash
 sudo flock -w 120 /run/lock/minecraft-world.lock bash -s -- "$ARCHIVE" <<'RESTORE'
 set -euo pipefail
-stage=$(mktemp -d /srv/.minecraft-restore.XXXXXXXX)
-previous="/srv/minecraft.before-restore.$(date -u +%Y%m%dT%H%M%SZ)"
+mountpoint -q /srv/minecraft
+stage=$(mktemp -d /srv/minecraft/.minecraft-restore.XXXXXXXX)
+previous="/srv/minecraft/server.before-restore.$(date -u +%Y%m%dT%H%M%SZ)"
 test ! -e "$previous"
 tar --extract --gzip --file "$1" --directory "$stage" --no-same-owner
 test -s "$stage/world/level.dat"
@@ -154,10 +174,10 @@ test -s "$stage/server.properties"
 chown -R minecraft:minecraft "$stage"
 chmod 0750 "$stage"
 systemctl stop minecraft
-mv /srv/minecraft "$previous"
+mv /srv/minecraft/server "$previous"
 echo "Mundo anterior preservado em $previous"
-if ! mv "$stage" /srv/minecraft; then
-  mv "$previous" /srv/minecraft
+if ! mv "$stage" /srv/minecraft/server; then
+  mv "$previous" /srv/minecraft/server
   systemctl start minecraft
   exit 1
 fi
@@ -165,7 +185,7 @@ systemctl start minecraft
 RESTORE
 ```
 
-Guarde o caminho de `minecraft.before-restore` exibido no terminal. Acompanhe os registros do jogo até a mensagem `Done`.
+Guarde o caminho de `server.before-restore` exibido no terminal. Acompanhe os registros do jogo até a mensagem `Done`.
 
 ```bash
 sudo journalctl -u minecraft -f
@@ -178,16 +198,17 @@ Entre no servidor e confirme um ponto conhecido do mundo e os dados do jogador. 
 Use somente se a troca foi concluída e a pasta antiga ainda existe. Substitua o caminho de exemplo pelo que o procedimento imprimiu. O bloco verifica a pasta anterior, move o mundo restaurado para outro nome e recupera o original.
 
 ```bash
-ANTERIOR='/srv/minecraft.before-restore.DATA-EXATA'
+ANTERIOR='/srv/minecraft/server.before-restore.DATA-EXATA'
 sudo flock -w 120 /run/lock/minecraft-world.lock bash -s -- "$ANTERIOR" <<'ROLLBACK'
 set -euo pipefail
+mountpoint -q /srv/minecraft
 test -s "$1/world/level.dat"
-failed="/srv/minecraft.rejected.$(date -u +%Y%m%dT%H%M%SZ)"
+failed="/srv/minecraft/server.rejected.$(date -u +%Y%m%dT%H%M%SZ)"
 test ! -e "$failed"
 systemctl stop minecraft
-mv /srv/minecraft "$failed"
-if ! mv "$1" /srv/minecraft; then
-  mv "$failed" /srv/minecraft
+mv /srv/minecraft/server "$failed"
+if ! mv "$1" /srv/minecraft/server; then
+  mv "$failed" /srv/minecraft/server
   systemctl start minecraft
   exit 1
 fi
@@ -227,6 +248,6 @@ Cada execução exibe `version`, `java_major`, `server_url` e `server_sha1`. Um 
 
 Para uma atualização planejada, preserve a cópia original, confira a versão do Java exigida e mantenha juntos os valores de versão, URL e hash no bloco `local.minecraft`. Se o Java exigido mudar, revise também o pacote e o caminho do executável usados pelo instalador.
 
-Valide a configuração, examine a substituição da máquina no plano e restaure uma cópia do mundo para testar. Para voltar à versão anterior do jogo, restaure os dados salvos **antes** da atualização. Um mundo salvo pela versão mais recente pode ter formato incompatível com a antiga.
+Valide a configuração, confira se o plano mantém o volume de dados e teste a atualização com uma cópia do mundo em ambiente separado. A nova instância usará o mundo existente assim que montar o volume. Para voltar à versão anterior do jogo, restaure os dados salvos **antes** da atualização. Um mundo salvo pela versão mais recente pode ter formato incompatível com a antiga.
 
 [Configuração e testes](configuracao.md) · [Limpeza](limpeza.md) · [Voltar ao README](../README.md)

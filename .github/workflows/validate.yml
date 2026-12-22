@@ -21,14 +21,20 @@ jobs:
       - run: terraform init -backend=false -lockfile=readonly
       - run: terraform validate
       - run: terraform test
+      - name: Simular falta de espaço, falha no envio e recuperação
+        run: bash tests/backup.sh
       - name: Verificar sintaxe dos scripts
         shell: bash
         run: |
           bash -n scripts/backup.sh
+          bash -n scripts/storage.sh
           for bucket in '""' '"example"'; do
-            printf 'base64encode(templatefile("scripts/bootstrap.sh.tftpl", { minecraft = local.minecraft, aws_region = "us-east-1", java_heap_mib = 2048, backup_bucket = %s, backup_script = file("scripts/backup.sh") }))\n' "$bucket" |
+            printf 'base64encode(templatefile("scripts/bootstrap.sh.tftpl", { minecraft = local.minecraft, aws_region = "us-east-1", java_heap_mib = 2048, backup_bucket = %s, backup_script = file("scripts/backup.sh"), storage_script = file("scripts/storage.sh"), world_volume = "vol-0123456789abcdef0" }))\n' "$bucket" |
               terraform console -var='player_cidrs=["203.0.113.14/32"]' -var='accept_minecraft_eula=true' |
               tr -d '"\n' |
               base64 --decode |
-              bash -n
+              tee "$RUNNER_TEMP/bootstrap.sh" | bash -n
+            sed -n "/^cat .*setup.sh <<'SETUP'$/,/^SETUP$/p" "$RUNNER_TEMP/bootstrap.sh" | sed '1d;$d' > "$RUNNER_TEMP/setup.sh"
+            test -s "$RUNNER_TEMP/setup.sh"
+            bash -n "$RUNNER_TEMP/setup.sh"
           done

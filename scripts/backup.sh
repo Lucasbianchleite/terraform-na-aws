@@ -1,52 +1,70 @@
 #!/bin/bash
 set -euo pipefail
-
+umask 077
 : "${BACKUP_BUCKET:?BACKUP_BUCKET é obrigatório}"
-world_dir=/srv/minecraft
-archive_dir=$(mktemp -d /var/tmp/minecraft-backup.XXXXXXXX)
-restart_required=0
 
+storage=/srv/minecraft
+world_dir=$storage/server
+pending=$storage/pending
+mountpoint -q "$storage" || { echo "Volume do mundo ausente" >&2; exit 1; }
+exec 9>/run/lock/minecraft-world.lock
+flock -n 9 || { echo "O mundo já está em manutenção." >&2; exit 1; }
+
+upload() {
+  local archive=$1
+  local dest="s3://$BACKUP_BUCKET/world/${archive##*/}"
+  if ! aws s3 cp "$archive" "$dest" --only-show-errors; then
+    echo "Envio falhou. Arquivo preservado em $archive" >&2
+    return 1
+  fi
+  echo "Backup gravado em $dest"
+  rm -- "$archive"
+}
+
+# Resolva a fila antes de produzir mais arquivos, mesmo com o S3 indisponível.
+shopt -s nullglob
+for archive in "$pending"/world-*.tar.gz; do
+  upload "$archive"
+done
+rm -f -- "$pending"/.partial-*
+[[ -s "$world_dir/world/level.dat" ]] || { echo "Mundo incompleto." >&2; exit 1; }
+
+# O tamanho aparente inclui os dados antes da compressão. Reserve mais 512 MiB.
+usage=$(cd "$world_dir" && du -sb --exclude='./logs' --exclude='./libraries' --exclude='./versions' .)
+available=$(df -B1 --output=avail "$pending" | tail -n 1)
+required=$(( ${usage%%[[:space:]]*} + 512 * 1024 * 1024 ))
+if (( available < required )); then
+  echo "Espaço insuficiente para backup. Necessário: $required bytes. Livre: $available." >&2
+  exit 1
+fi
+
+partial=$(mktemp "$pending/.partial-XXXXXXXX")
+restart_required=0
 cleanup() {
   local status=$?
   trap - EXIT
   if (( restart_required )); then
     systemctl start minecraft.service || status=1
   fi
-  rm -rf -- "$archive_dir" || status=1
+  rm -f -- "$partial" || status=1
   exit "$status"
 }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-exec 9>/run/lock/minecraft-world.lock
-if ! flock -n 9; then
-  echo "O mundo já está em manutenção." >&2
-  exit 1
-fi
-
 if systemctl is-active --quiet minecraft.service; then
   restart_required=1
   systemctl stop minecraft.service
-  if [[ "$(systemctl show -p Result --value minecraft.service)" != success ]]; then
-    echo "Minecraft não encerrou normalmente. Backup cancelado." >&2
-    exit 1
-  fi
+  [[ "$(systemctl show -p Result --value minecraft.service)" == success ]] || exit 1
 fi
 
-if [[ ! -s "$world_dir/world/level.dat" ]]; then
-  echo "O mundo ainda não foi criado ou está incompleto." >&2
-  exit 1
-fi
-
-archive="world-$(date -u +%Y%m%dT%H%M%SZ)-${archive_dir##*.}.tar.gz"
 tar --exclude=./logs --exclude=./libraries --exclude=./versions \
-  -czf "$archive_dir/$archive" -C "$world_dir" .
-
-# O envio não precisa manter o jogo indisponível.
+  -czf "$partial" -C "$world_dir" .
+archive="$pending/world-$(date -u +%Y%m%dT%H%M%SZ)-${partial##*-}.tar.gz"
+mv -- "$partial" "$archive"
 if (( restart_required )); then
   systemctl start minecraft.service
   restart_required=0
 fi
-aws s3 cp "$archive_dir/$archive" "s3://$BACKUP_BUCKET/world/$archive" --only-show-errors
-echo "Backup gravado em s3://$BACKUP_BUCKET/world/$archive"
+upload "$archive"

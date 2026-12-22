@@ -29,11 +29,13 @@ resource "aws_instance" "minecraft" {
   # O cloud-init executa na criação. Alterar o bootstrap requer uma nova instância.
   user_data_replace_on_change = true
   user_data = templatefile("${path.module}/scripts/bootstrap.sh.tftpl", {
-    aws_region    = var.aws_region
-    java_heap_mib = var.java_heap_mib
-    minecraft     = local.minecraft
-    backup_bucket = var.enable_backups ? aws_s3_bucket.backups[0].id : ""
-    backup_script = file("${path.module}/scripts/backup.sh")
+    aws_region     = var.aws_region
+    world_volume   = aws_ebs_volume.world.id
+    storage_script = file("${path.module}/scripts/storage.sh")
+    java_heap_mib  = var.java_heap_mib
+    minecraft      = local.minecraft
+    backup_bucket  = var.enable_backups ? aws_s3_bucket.backups[0].id : ""
+    backup_script  = file("${path.module}/scripts/backup.sh")
   })
 
   credit_specification {
@@ -65,6 +67,7 @@ resource "aws_instance" "minecraft" {
     aws_iam_role_policy_attachment.ssm,
     aws_iam_role_policy.backups,
     aws_route_table_association.public,
+    aws_vpc_security_group_egress_rule.https,
   ]
 
   tags = { Name = var.project_name }

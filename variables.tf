@@ -22,9 +22,13 @@ variable "player_cidrs" {
   validation {
     condition = (
       length(var.player_cidrs) > 0 && length(var.player_cidrs) <= 30 &&
-      alltrue([for cidr in var.player_cidrs : can(cidrnetmask(cidr)) && try(tonumber(split("/", cidr)[1]) >= 24, false)])
+      alltrue([for cidr in var.player_cidrs : try(
+        can(cidrnetmask(cidr)) &&
+        can(regex("/(2[4-9]|3[0-2])$", cidr)) &&
+        split("/", cidr)[0] == cidrhost(cidr, 0),
+      false)])
     )
-    error_message = "Informe de 1 a 30 blocos IPv4 com prefixo de /24 a /32. Prefira /32."
+    error_message = "Use de 1 a 30 redes IPv4 de /24 a /32, começando pelo endereço da rede (ex.: 203.0.113.0/24). Para um único IP, use /32."
   }
 }
 
@@ -62,13 +66,24 @@ variable "java_heap_mib" {
 }
 
 variable "volume_size_gib" {
-  description = "Tamanho do volume raiz gp3, onde ficam o sistema e o mundo."
+  description = "Tamanho do volume raiz gp3 do sistema operacional."
   type        = number
   default     = 25
 
   validation {
     condition     = var.volume_size_gib >= 20 && var.volume_size_gib <= 128 && floor(var.volume_size_gib) == var.volume_size_gib
     error_message = "Use um tamanho inteiro entre 20 e 128 GiB."
+  }
+}
+
+variable "world_size_gib" {
+  description = "Volume gp3 independente para o mundo, configurações e envios pendentes."
+  type        = number
+  default     = 25
+
+  validation {
+    condition     = var.world_size_gib >= 10 && var.world_size_gib <= 512 && floor(var.world_size_gib) == var.world_size_gib
+    error_message = "Use um número inteiro entre 10 e 512 GiB para os dados."
   }
 }
 
