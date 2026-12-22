@@ -1,28 +1,47 @@
-# Terraform na AWS
+# 🌍 terraform-na-aws
 
-Laboratório em andamento sobre infraestrutura como código para hospedar um servidor Minecraft na AWS. O repositório contém anotações de instalação, uma configuração inicial do provedor AWS e um Dockerfile experimental. **Ainda não há recursos AWS definidos**, portanto `terraform apply` não provisiona um servidor neste estágio.
+Repositório para o projeto de **provisionamento de infraestrutura na AWS com Terraform**, com foco na criação de um **servidor Minecraft** automatizado.  
+O ambiente será configurado utilizando **WSL (Windows Subsystem for Linux)** no Windows.
 
-## Começar
+---
 
-1. [Instale o Terraform](docs/1-%20install-terraform.md) e [a AWS CLI](docs/2-%20install-aws-cli.md).
-2. Configure credenciais pelo mecanismo padrão da AWS CLI, sem gravá-las em arquivos `.tf`.
-3. Veja a [conexão entre Terraform e AWS](docs/connection-terraform-aws.md).
-4. Execute a partir da pasta `notes`:
+## 🚀 Tecnologias Utilizadas
 
-```bash
-terraform init
-terraform fmt -check
-terraform validate
-terraform plan
-```
+| Tecnologia | Descrição |
+|-------------|------------|
+| 🐧 **Ubuntu 24.04.3 LTS (Desktop)** | Sistema operacional para configuração do Terraform |
+| ☕ **Java (OpenJDK 17+)** | Linguagem e runtime necessários para o servidor Minecraft |
+| 🧱 **Minecraft Server** | Servidor oficial (ou PaperMC / Spigot) |
+| ☁️ **Amazon Web Services (AWS)** | Provedor de nuvem usado para hospedar a instância |
+| ⚙️ **Terraform v1.13.4** | Ferramenta para provisionamento e gerenciamento da infraestrutura |
 
-O arquivo [terraform.aula1.tf](notes/terraform.aula1.tf) define versões compatíveis, o provedor e a região. Um `plan` vazio é esperado até que recursos sejam adicionados.
 
-## Próximos passos do laboratório
 
-- Definir VPC, subnets, regras de rede e instância EC2.
-- Definir armazenamento persistente e estratégia de backup do mundo.
-- Separar variáveis do ambiente e revisar custos antes de aplicar.
-- Validar o Dockerfile do servidor Minecraft com build e teste local.
 
-**Cuidado com custos:** instâncias e armazenamento AWS podem gerar cobrança mesmo em testes. Use `terraform destroy` após concluir um laboratório provisionado.
+
+
+
+
+
+
+
+---
+## 📘 Sumário
+- [Pré-requisitos](#-pré-requisitos)
+- [Configuração do ambiente no WSL](#-configuração-do-ambiente-no-wsl)
+- [Instalação e configuração do ambiente AWS com Terraform](#-instalação-e-configuração-do-ambiente-aws-com-terraform)
+- [Instalação e configuração da instância EC2 para o servidor Minecraft](#-instalação-e-configuração-da-instância-ec2-para-o-servidor-minecraft)
+
+---
+
+## ⚙️ Pré-requisitos
+
+Antes de iniciar, verifique se você possui os seguintes itens instalados e configurados:
+
+### 🧰 Ferramentas necessárias
+- **Windows 10/11** com suporte ao WSL2
+- **WSL2** com uma distribuição Linux (recomendado: *Ubuntu 22.04 LTS*) 
+- **[Terraform](https://developer.hashicorp.com/terraform/downloads)** (versão 1.5+)  para saber mais, clique aqui (aqui)[aqui]
+- **[AWS CLI](https://aws.amazon.com/cli/)** configurada com suas credenciais
+- **[Git](https://git-scm.com/)** para clonar o repositório
+- **Chave SSH** para acesso à instância EC2
